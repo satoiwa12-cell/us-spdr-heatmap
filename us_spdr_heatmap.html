@@ -3,506 +3,1177 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>US SPDR Sector Heatmap</title>
+  <title>セクターローテーション・ヒートマップ (US SPDR / SPY基準)</title>
   <style>
     :root {
-      --bg: #0c1117;
-      --panel: #141c24;
-      --card: #1b2530;
-      --text: #e6edf3;
-      --muted: #93a2b4;
-      --border: #283646;
-      --accent: #3b82f6;
-      --pos-bg: rgba(22, 163, 74, 0.24);
-      --pos-bd: rgba(34, 197, 94, 0.45);
-      --neg-bg: rgba(220, 38, 38, 0.24);
-      --neg-bd: rgba(248, 113, 113, 0.45);
-      --flat-bg: rgba(100, 116, 139, 0.2);
+      --bg: #0b1017;
+      --panel: #121a24;
+      --panel-2: #172230;
+      --text: #e6edf5;
+      --muted: #8fa2b8;
+      --border: #253447;
+      --buy: #22c55e;
+      --sell: #ef4444;
+      --neutral: #1e2d3f;
+      --pos-strong: #0e7a53;
+      --pos-weak: #13473a;
+      --neg-strong: #992b28;
+      --neg-weak: #522429;
+      --accent: #38bdf8;
+    }
+
+    body[data-palette="amber"] {
+      --pos-strong: #15803d;
+      --pos-weak: #1b4332;
+      --neg-strong: #b45309;
+      --neg-weak: #5c3a16;
+    }
+
+    body[data-palette="contrast"] {
+      --pos-strong: #059669;
+      --pos-weak: #0f3d35;
+      --neg-strong: #dc2626;
+      --neg-weak: #4c1d24;
     }
 
     * { box-sizing: border-box; }
-
-    body {
+    html, body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 0;
       background: var(--bg);
       color: var(--text);
-      padding: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
-    .app {
-      max-width: 1080px;
+    .wrap {
+      max-width: 960px;
       margin: 0 auto;
-      display: grid;
-      gap: 8px;
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
       padding: 10px;
     }
 
-    .top-bar {
+    .topbar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
       flex-wrap: wrap;
-    }
-
-    .title-wrap {
-      min-width: 0;
-      flex: 1 1 200px;
-    }
-
-    .title {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 700;
-      line-height: 1.25;
-    }
-
-    .meta {
-      margin-top: 2px;
-      font-size: 11px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .actions {
-      display: flex;
       gap: 6px;
-      flex-shrink: 0;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
+      position: sticky;
+      top: 6px;
+      z-index: 30;
     }
 
-    button, label.file-btn {
-      background: var(--card);
-      color: var(--text);
+    .seg {
+      display: inline-flex;
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 7px;
-      padding: 6px 10px;
-      font-size: 12px;
-      line-height: 1.2;
-      cursor: pointer;
-      white-space: nowrap;
+      overflow: hidden;
     }
 
-    button:hover, label.file-btn:hover { border-color: var(--accent); }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .seg button, .btn, select, input.search-input {
+      background: transparent;
+      color: var(--text);
+      border: 0;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .seg button:disabled, .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .seg button.active {
+      background: var(--accent);
+      color: #061018;
+      font-weight: 700;
+    }
+
+    .checks {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk input { margin: 0; accent-color: var(--accent); }
+
+    .btn, select, input.search-input {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+
+    input.search-input {
+      cursor: text;
+      min-width: 180px;
+      flex: 1 1 180px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 4px 8px 8px;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: -1px;
+    }
+
+    .timeline {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      display: grid;
+      grid-template-columns: auto auto 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .timeline input[type="range"] {
+      width: 100%;
+      height: 26px;
+      accent-color: var(--accent);
+      touch-action: pan-y;
+      margin: 0;
+    }
+
+    .meta-line {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
 
     .fred-strip {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
       display: flex;
-      align-items: center;
-      gap: 6px 10px;
       flex-wrap: wrap;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
+      justify-content: space-between;
+      gap: 6px 12px;
       font-size: 11px;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
 
-    .fred-strip strong {
+    .fred-strip strong { color: var(--text); }
+
+    .mode-badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
       color: var(--text);
       font-weight: 600;
     }
 
-    .badge {
+    .prov-badge {
       padding: 1px 6px;
       border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    .err-note {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+
+    .band {
+      background: var(--panel);
       border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 10px;
-      font-weight: 700;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      overflow: hidden;
     }
 
-    .seek-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .date-line {
-      font-size: 13px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .step-btns {
-      display: flex;
-      gap: 4px;
-    }
-
-    .step-btns button {
-      padding: 5px 8px;
-      font-size: 11px;
-    }
-
-    input[type="range"] {
+    .band-hdr {
       width: 100%;
-      height: 28px;
-      margin: 4px 0 2px;
-      accent-color: var(--accent);
-      touch-action: pan-y;
-      cursor: pointer;
-    }
-
-    .ticks {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 10px;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 0;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .band-sub {
       color: var(--muted);
-      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+      font-size: 11px;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 6px;
+      padding: 8px;
     }
 
-    @media (min-width: 640px) {
-      .grid {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 8px;
-      }
-    }
+    .band.collapsed .grid { display: none; }
 
     .tile {
       border-radius: 8px;
-      padding: 7px 8px;
-      border: 1px solid var(--border);
-      background: var(--flat-bg);
-      display: grid;
-      gap: 2px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: 4px solid transparent;
+      background: var(--neutral);
       min-width: 0;
     }
 
-    .tile.pos {
-      background: var(--pos-bg);
-      border-color: var(--pos-bd);
-    }
+    .tile.buy { border-left-color: var(--buy); }
+    .tile.sell { border-left-color: var(--sell); }
+    .tile.missing { border-style: dashed; border-color: rgba(251, 191, 36, 0.45); }
 
-    .tile.neg {
-      background: var(--neg-bg);
-      border-color: var(--neg-bd);
-    }
-
-    .tile-head {
+    .tile-row1 {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      gap: 4px;
-      font-size: 11px;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
       font-weight: 700;
+      margin-bottom: 4px;
     }
 
-    .tile-us {
+    .tile-title {
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
-    .tile-jp {
+    .badges {
+      display: inline-flex;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .badge {
       font-size: 10px;
-      color: var(--muted);
-      font-weight: 500;
-      white-space: nowrap;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
-    .tile-ret {
-      font-size: 14px;
+    .badge.warn {
+      background: rgba(245, 158, 11, 0.25);
+      border-color: rgba(245, 158, 11, 0.6);
+    }
+
+    .tile-row2 {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
       font-weight: 700;
-      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 3px;
+    }
+
+    .tile-row3 {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: rgba(230, 237, 245, 0.85);
       font-variant-numeric: tabular-nums;
     }
 
-    .tile-foot {
-      font-size: 10px;
+    .center-lane {
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      border-left: 5px solid transparent;
+      background: var(--neutral);
+    }
+
+    .center-lane.buy { border-left-color: var(--buy); }
+    .center-lane.sell { border-left-color: var(--sell); }
+
+    .center-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .center-sub {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: rgba(230, 237, 245, 0.92);
+    }
+
+    .hidden-dim { opacity: 0.35; }
+
+    .glossary-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
       color: var(--muted);
-      font-variant-numeric: tabular-nums;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
     }
 
-    input[type="file"] { display: none; }
+    .glossary-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .glossary-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .glossary-card-hdr {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .glossary-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .glossary-id {
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .glossary-scopes {
+      display: inline-flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .scope-chip {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .glossary-summary {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .glossary-dl {
+      margin: 0;
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 4px 8px;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .glossary-dl dt { color: var(--muted); font-weight: 600; }
+    .glossary-dl dd { margin: 0; color: var(--text); }
+    .glossary-caveat { color: #fcd34d; }
   </style>
 </head>
-<body>
-  <div class="app">
-    <section class="panel">
-      <div class="top-bar">
-        <div class="title-wrap">
-          <h1 class="title">US SPDR Sector Heatmap</h1>
-          <div class="meta" id="metaLine">読込中...</div>
-        </div>
-        <div class="actions">
-          <button type="button" id="reloadBtn">再読込</button>
-          <label class="file-btn" for="fileInput">JSON</label>
-          <input type="file" id="fileInput" accept="application/json" multiple />
-        </div>
+<body data-palette="emerald">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="seg" id="horizonSeg">
+        <button data-h="1D" class="active" type="button">1D</button>
+        <button data-h="3D" type="button">3D</button>
+        <button data-h="5D" type="button">5D</button>
+        <button data-h="20D" type="button">20D</button>
       </div>
-      <div class="fred-strip" id="fredStrip">
-        <span>FRED <strong>—</strong></span>
-        <span>10Y <strong>—</strong></span>
-        <span>VIX <strong>—</strong></span>
-        <span>HY <strong>—</strong></span>
-        <span class="badge">UNKNOWN</span>
+
+      <div class="checks">
+        <label class="chk"><input type="checkbox" id="chkRS" checked />RS</label>
+        <label class="chk"><input type="checkbox" id="chkRet" checked />騰落</label>
+        <label class="chk"><input type="checkbox" id="chkVol" checked />比率</label>
       </div>
+
+      <button class="btn" id="btnExpandAll" type="button">全展開</button>
+      <button class="btn" id="btnCollapseAll" type="button">全折畳</button>
+
+      <select id="paletteSelect" aria-label="配色">
+        <option value="emerald">配色: 翠/珊瑚(推奨)</option>
+        <option value="amber">配色: 緑/琥珀</option>
+        <option value="contrast">配色: 高コントラスト</option>
+      </select>
+
+      <select id="eventFilter" aria-label="イベント絞り込み">
+        <option value="ALL">イベント: 全</option>
+        <option value="DIV">配当落ち(DIV)</option>
+        <option value="EARN">決算(EARN)</option>
+        <option value="LOW">低流動性(LOW)</option>
+        <option value="STALE">遅延(STALE)</option>
+        <option value="MISSING">欠損(MISSING)</option>
+      </select>
+
+      <button class="btn" id="btnReload" type="button">再読込</button>
+      <button class="btn" id="btnGlossary" type="button">用語集</button>
+    </div>
+
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--pos-strong)"></i>流入強</span>
+      <span><i class="swatch" style="background:var(--pos-weak)"></i>流入弱</span>
+      <span><i class="swatch" style="background:var(--neutral)"></i>中立</span>
+      <span><i class="swatch" style="background:var(--neg-weak)"></i>流出弱</span>
+      <span><i class="swatch" style="background:var(--neg-strong)"></i>流出強</span>
+      <span><i class="swatch" style="background:var(--buy)"></i>BUY枠</span>
+      <span><i class="swatch" style="background:var(--sell)"></i>SELL枠</span>
+    </div>
+
+    <div class="timeline">
+      <button class="btn" id="btnPrev" type="button">◀</button>
+      <button class="btn" id="btnPlay" type="button">再生</button>
+      <input type="range" id="timeSlider" min="0" max="0" value="0" step="1" aria-label="日付シークバー" />
+      <button class="btn" id="btnNext" type="button">▶</button>
+      <span id="dateLabel" style="font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;">-</span>
+      <div class="meta-line">
+        <span>
+          基準: SPY (US SPDR) / 位置固定
+          <span id="staleSummary" style="margin-left:8px;">STALE: 0 / MISSING: 0</span>
+          <span id="frameCountLabel" style="margin-left:8px;">0 / 0</span>
+        </span>
+        <span>
+          <span class="mode-badge" id="modeBadge">init</span>
+          <span id="provBadgeWrap"></span>
+          <span id="schemaBadge" style="margin-left:4px;">v-</span>
+          <span id="asOfLabel" style="margin-left:6px;">as_of: -</span>
+          <span id="errLabel" class="err-note" style="margin-left:6px;"></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="fred-strip" id="fredStrip">
+      <span>FRED (非加算・参考): <strong>as_of -</strong></span>
+      <span>10Y: <strong>-</strong></span>
+      <span>VIX: <strong>-</strong></span>
+      <span>HY: <strong>-</strong></span>
+      <span class="mode-badge" id="regimeBadge">UNKNOWN</span>
+    </div>
+
+    <section class="band" data-band="topOuter">
+      <button class="band-hdr" type="button">
+        <span class="band-title">▼ topOuter（景気感応・代替）</span>
+        <span class="band-sub" id="sub-topOuter">4銘柄・位置固定</span>
+      </button>
+      <div class="grid" id="grid-topOuter"></div>
     </section>
 
-    <section class="panel">
-      <div class="seek-row">
-        <div class="date-line" id="dateLine">—</div>
-        <div class="step-btns">
-          <button type="button" id="prevBtn">◀</button>
-          <button type="button" id="playBtn">▶</button>
-          <button type="button" id="nextBtn">▶</button>
-          <button type="button" id="latestBtn">最新</button>
-        </div>
-      </div>
-      <input
-        type="range"
-        id="slider"
-        min="0"
-        max="0"
-        value="0"
-        step="1"
-        aria-label="日付シークバー"
-      />
-      <div class="ticks">
-        <span id="minTick">—</span>
-        <span id="countTick">0 / 0</span>
-        <span id="maxTick">—</span>
-      </div>
+    <section class="band" data-band="topInner">
+      <button class="band-hdr" type="button">
+        <span class="band-title">▼ topInner（コア・高連動）</span>
+        <span class="band-sub" id="sub-topInner">4銘柄・位置固定</span>
+      </button>
+      <div class="grid" id="grid-topInner"></div>
     </section>
 
-    <section class="panel">
-      <div class="grid" id="grid"></div>
+    <section class="center-lane" id="centerLane"></section>
+
+    <section class="band" data-band="bottomInner">
+      <button class="band-hdr" type="button">
+        <span class="band-title">▼ bottomInner（金融・内需・ディフェンシブ）</span>
+        <span class="band-sub" id="sub-bottomInner">8銘柄・位置固定</span>
+      </button>
+      <div class="grid" id="grid-bottomInner"></div>
+    </section>
+
+    <section class="band" data-band="bottomOuter">
+      <button class="band-hdr" type="button">
+        <span class="band-title">▼ bottomOuter（別枠TH・ヘッジ・N225参考）</span>
+        <span class="band-sub" id="sub-bottomOuter">6銘柄・位置固定</span>
+      </button>
+      <div class="grid" id="grid-bottomOuter"></div>
     </section>
   </div>
 
+  <div id="glossaryModal" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,0.7);padding:12px;overflow:auto;">
+    <div style="max-width:780px;margin:24px auto;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <strong style="font-size:14px;">用語集</strong>
+        <button class="btn" id="btnGlossaryClose" type="button">閉じる</button>
+      </div>
+      <div class="glossary-controls">
+        <input class="search-input" id="glossarySearch" type="search" placeholder="用語・定義・数式・注意点で検索..." aria-label="用語集検索" />
+        <select id="glossaryScope" aria-label="対象スコープ">
+          <option value="ALL">Scope: 全</option>
+          <option value="COMMON">COMMON</option>
+          <option value="JP">JP</option>
+          <option value="US">US</option>
+        </select>
+      </div>
+      <div id="glossaryBody" style="font-size:12px;line-height:1.6;color:var(--text);">読み込み中...</div>
+    </div>
+  </div>
+
   <script>
-    const els = {
-      metaLine: document.getElementById("metaLine"),
-      fredStrip: document.getElementById("fredStrip"),
-      dateLine: document.getElementById("dateLine"),
-      slider: document.getElementById("slider"),
-      minTick: document.getElementById("minTick"),
-      maxTick: document.getElementById("maxTick"),
-      countTick: document.getElementById("countTick"),
-      grid: document.getElementById("grid"),
-      prevBtn: document.getElementById("prevBtn"),
-      nextBtn: document.getElementById("nextBtn"),
-      playBtn: document.getElementById("playBtn"),
-      latestBtn: document.getElementById("latestBtn"),
-      reloadBtn: document.getElementById("reloadBtn"),
-      fileInput: document.getElementById("fileInput"),
+    const DATASET_URL = "./data/spdr_dataset_v1.json";
+    const GLOSSARY_URL = "./data/glossary_v1.json";
+    const CACHE_KEY = "spdr_heatmap_dataset_v1_light";
+    const MAX_CACHE_FRAMES = 30;
+    const HORIZON_KEYS = ["1D", "3D", "5D", "20D"];
+
+    const CENTER_DEF = { ticker: "SPY", name: "S&P 500 SPDR(基準BM)", th: 1.2 };
+
+    const BAND_META = {
+      topOuter: "景気感応・代替",
+      topInner: "コア・高連動",
+      bottomInner: "金融・内需・ディフェンシブ",
+      bottomOuter: "別枠TH・ヘッジ・N225参考"
     };
+
+    const ITEMS = [
+      { band: "topOuter", us: "XME", jp: "1623.T", name: "鉄鋼非鉄", src: "PX", corr: 0.72, th: 1.5 },
+      { band: "topOuter", us: "XLB", jp: "1620.T", name: "素材化学", src: "PX", corr: 0.69, th: 1.5 },
+      { band: "topOuter", us: "XHB", jp: "1619.T", name: "建設資材", src: "PX", corr: 0.64, th: 1.5 },
+      { band: "topOuter", us: "XLE", jp: "1618.T", name: "エネルギー", src: "PX", corr: 0.58, th: 1.5 },
+
+      { band: "topInner", us: "XLK", jp: "1625.T", name: "電機精密", src: "ETF", corr: 0.91, th: 1.2 },
+      { band: "topInner", us: "JPN", jp: "1629.T", name: "商社卸売", src: "ETF", corr: 0.86, th: 1.2 },
+      { band: "topInner", us: "XLI", jp: "1624.T", name: "機械", src: "PX", corr: 0.83, th: 1.5 },
+      { band: "topInner", us: "CARZ", jp: "1622.T", name: "自動車", src: "PX", corr: 0.80, th: 1.5 },
+
+      { band: "bottomInner", us: "KBE", jp: "1615.T", name: "銀行", src: "ETF", corr: 0.71, th: 1.2 },
+      { band: "bottomInner", us: "XLF", jp: "1632.T", name: "金融除銀", src: "ETF", corr: 0.67, th: 1.2 },
+      { band: "bottomInner", us: "XLC", jp: "1626.T", name: "情報通信", src: "ETF", corr: 0.63, th: 1.2 },
+      { band: "bottomInner", us: "XLP", jp: "1617.T", name: "食品", src: "ETF", corr: 0.56, th: 1.2 },
+      { band: "bottomInner", us: "XLV", jp: "1621.T", name: "医薬品", src: "ETF", corr: 0.48, th: 1.2 },
+      { band: "bottomInner", us: "XRT", jp: "1630.T", name: "小売", src: "PX", corr: 0.42, th: 1.5 },
+      { band: "bottomInner", us: "XLI", jp: "1628.T", name: "運輸物流", src: "PX", corr: 0.46, th: 1.5 },
+      { band: "bottomInner", us: "XLRE", jp: "1633.T", name: "不動産", src: "PX", corr: 0.42, th: 1.5 },
+
+      { band: "bottomOuter", us: "XLU", jp: "1627.T", name: "電力ガス", src: "PX", corr: 0.34, th: 1.5 },
+      { band: "bottomOuter", us: "XLF", jp: "1489.T", name: "高配当50", src: "TH", corr: 0.51, th: 1.2 },
+      { band: "bottomOuter", us: "SMH", jp: "200A.T", name: "日経半導", src: "TH", corr: 0.78, th: 1.2 },
+      { band: "bottomOuter", us: "GLD", jp: "1540.T", name: "純金信託", src: "TH", corr: -0.18, th: 1.2 },
+      { band: "bottomOuter", us: "SH", jp: "1357.T", name: "日経ダブルインバース", src: "TH", corr: -0.94, th: 1.2 },
+      { band: "bottomOuter", us: "SPY", jp: "1321.T", name: "N225参考", src: "TH", corr: 0.93, th: 1.2 }
+    ];
 
     const state = {
-      frames: [],
-      index: 0,
-      rafId: null,
+      horizon: "1D",
+      idx: 0,
+      useRS: true,
+      useRet: true,
+      useVol: true,
+      eventFilter: "ALL",
+      palette: "emerald",
+      collapsed: { topOuter: false, topInner: false, bottomInner: false, bottomOuter: false },
+      dataset: null,
+      mode: "init",
+      errorReason: "",
+      loading: false,
+      reloadController: null,
+      playing: false,
       timer: null,
+      rafId: null,
+      glossaryQuery: "",
+      glossaryScope: "ALL"
     };
 
-    function stopPlay() {
+    let glossaryCache = null;
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function stopPlayback() {
+      state.playing = false;
       if (state.timer !== null) {
         clearInterval(state.timer);
         state.timer = null;
       }
-      els.playBtn.textContent = "▶";
+      const btn = document.getElementById("btnPlay");
+      if (btn) btn.textContent = "再生";
     }
 
-    function fmtPct(v) {
-      if (typeof v !== "number" || !Number.isFinite(v)) return "—";
-      const pct = (v * 100).toFixed(2);
-      return `${v >= 0 ? "+" : ""}${pct}%`;
+    function normalizeGlossaryEntries(raw) {
+      const sourceEntries = Array.isArray(raw?.entries) ? raw.entries : [];
+      return sourceEntries.map((item, i) => ({
+        id: String(item?.id ?? `entry_${i}`),
+        label: String(item?.label ?? item?.id ?? `項目 ${i + 1}`),
+        scope: Array.isArray(item?.scope) ? item.scope.map(s => String(s).toUpperCase()) : [],
+        summary: String(item?.summary ?? ""),
+        formula_or_rule: String(item?.formula_or_rule ?? ""),
+        how_to_read: String(item?.how_to_read ?? ""),
+        caveats: String(item?.caveats ?? "")
+      }));
     }
 
-    function renderFred(ctx) {
-      const c = ctx && typeof ctx === "object" ? ctx : {};
-      const asOf = c.as_of ?? "—";
-      const ust = typeof c.ust_10y === "number" ? `${c.ust_10y.toFixed(2)}%` : "—";
-      const vix = typeof c.vix === "number" ? c.vix.toFixed(2) : "—";
-      const hy = typeof c.hy_spread_bps === "number" ? `${Math.round(c.hy_spread_bps)}bps` : "—";
-      const regime = c.regime_label ?? "UNKNOWN";
-      els.fredStrip.innerHTML =
-        `<span>FRED <strong>${asOf}</strong></span>` +
-        `<span>10Y <strong>${ust}</strong></span>` +
-        `<span>VIX <strong>${vix}</strong></span>` +
-        `<span>HY <strong>${hy}</strong></span>` +
-        `<span class="badge">${regime}</span>`;
-    }
-
-    function renderFrame(idx) {
-      const frame = state.frames[idx];
-      if (!frame) {
-        els.dateLine.textContent = "データなし";
-        els.grid.innerHTML = "";
-        return;
+    function renderGlossaryItems(raw) {
+      const entries = normalizeGlossaryEntries(raw);
+      if (!entries.length) {
+        return `<pre style="white-space:pre-wrap;margin:0;">${escapeHtml(JSON.stringify(raw, null, 2))}</pre>`;
       }
-      const dateStr = frame.date || "N/A";
-      const spyRet = frame.benchmark?.horizons?.["1D"]?.ret;
+      const q = state.glossaryQuery.trim().toLowerCase();
+      const scopeFilter = state.glossaryScope;
+      const filtered = entries.filter(entry => {
+        const matchScope = scopeFilter === "ALL" || entry.scope.includes(scopeFilter);
+        if (!matchScope) return false;
+        if (!q) return true;
+        return [entry.id, entry.label, entry.scope.join(" "), entry.summary, entry.formula_or_rule, entry.how_to_read, entry.caveats]
+          .join(" ").toLowerCase().includes(q);
+      });
 
-      els.slider.value = String(idx);
-      els.slider.setAttribute("aria-valuetext", dateStr);
-      els.dateLine.textContent = `${dateStr} · SPY ${fmtPct(spyRet)}`;
-      els.countTick.textContent = `${idx + 1} / ${state.frames.length}`;
-      els.prevBtn.disabled = idx <= 0;
-      els.nextBtn.disabled = idx >= state.frames.length - 1;
+      const metaHtml = `<div class="glossary-meta"><span>schema: ${escapeHtml(raw?.schema_version || "-")}</span><span>表示: ${filtered.length} / ${entries.length} 件</span></div>`;
+      if (!filtered.length) return `${metaHtml}<div style="color:var(--muted);">一致する用語がありません。</div>`;
 
-      const tiles = Array.isArray(frame.tiles) ? frame.tiles : [];
-      els.grid.innerHTML = tiles.map((t) => {
-        const ret = t?.horizons?.["1D"]?.ret;
-        const cls = typeof ret === "number" && Number.isFinite(ret)
-          ? (ret > 0 ? "pos" : ret < 0 ? "neg" : "")
-          : "";
-        const us = t?.us || "—";
-        const jp = t?.jp || "";
-        const lag = typeof t?.lag_bdays === "number" ? `lag ${t.lag_bdays}d` : "";
+      return metaHtml + filtered.map(entry => {
+        const chips = entry.scope.map(s => `<span class="scope-chip">${escapeHtml(s)}</span>`).join("");
+        const rows = [
+          entry.formula_or_rule ? `<dt>定義・計算</dt><dd>${escapeHtml(entry.formula_or_rule)}</dd>` : "",
+          entry.how_to_read ? `<dt>見方</dt><dd>${escapeHtml(entry.how_to_read)}</dd>` : "",
+          entry.caveats ? `<dt>注意点</dt><dd class="glossary-caveat">${escapeHtml(entry.caveats)}</dd>` : ""
+        ].filter(Boolean).join("");
         return `
-          <div class="tile ${cls}">
-            <div class="tile-head">
-              <span class="tile-us">${us}</span>
-              <span class="tile-jp">${jp}</span>
+          <article class="glossary-card">
+            <div class="glossary-card-hdr">
+              <div><span class="glossary-title">${escapeHtml(entry.label)}</span><span class="glossary-id">${escapeHtml(entry.id)}</span></div>
+              <div class="glossary-scopes">${chips}</div>
             </div>
-            <div class="tile-ret">${fmtPct(ret)}</div>
-            <div class="tile-foot">${lag}</div>
-          </div>
+            <div class="glossary-summary">${escapeHtml(entry.summary)}</div>
+            ${rows ? `<dl class="glossary-dl">${rows}</dl>` : ""}
+          </article>
         `;
       }).join("");
     }
 
-    function setIndex(raw, { immediate = false } = {}) {
-      const maxIdx = Math.max(0, state.frames.length - 1);
-      const clamped = Math.max(0, Math.min(maxIdx, Number.isFinite(Number(raw)) ? Number(raw) : 0));
-      state.index = clamped;
-      els.slider.value = String(clamped);
+    async function openGlossary() {
+      const modal = document.getElementById("glossaryModal");
+      const body = document.getElementById("glossaryBody");
+      modal.style.display = "block";
+      if (glossaryCache) {
+        body.innerHTML = renderGlossaryItems(glossaryCache);
+        return;
+      }
+      body.textContent = "読み込み中...";
+      try {
+        const res = await fetch(`${GLOSSARY_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        glossaryCache = await res.json();
+        body.innerHTML = renderGlossaryItems(glossaryCache);
+      } catch (err) {
+        body.innerHTML = `<span class="err-note">用語集の読み込みに失敗しました: ${escapeHtml(err.message)}</span>`;
+      }
+    }
 
-      const d = state.frames[clamped]?.date || "N/A";
-      els.dateLine.textContent = d;
-      els.slider.setAttribute("aria-valuetext", d);
+    function validateDataset(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      if (!Array.isArray(raw.frames) || raw.frames.length === 0) return null;
+      const frames = raw.frames
+        .filter(f => f && typeof f.date === "string" && Array.isArray(f.tiles) && f.benchmark && typeof f.benchmark === "object")
+        .map(f => ({ ...f, is_provisional: Boolean(f.is_provisional) }));
+      if (!frames.length) return null;
+      return {
+        schema_version: typeof raw.schema_version === "string" ? raw.schema_version : "1.0.0",
+        calendar_as_of: typeof raw.calendar_as_of === "string" ? raw.calendar_as_of : frames[frames.length - 1].date,
+        contracts: raw.contracts && typeof raw.contracts === "object" ? raw.contracts : {},
+        fred_context: raw.fred_context && typeof raw.fred_context === "object" ? raw.fred_context : null,
+        archive_dates: Array.isArray(raw.archive_dates) ? raw.archive_dates : [],
+        frames
+      };
+    }
+
+    function mergeDatasets(datasets) {
+      const byDate = new Map();
+      let latest = null;
+      for (const ds of datasets) {
+        if (!ds || !Array.isArray(ds.frames)) continue;
+        latest = ds;
+        for (const f of ds.frames) {
+          if (f?.date) byDate.set(f.date, f);
+        }
+      }
+      if (!latest || !byDate.size) return null;
+      const frames = Array.from(byDate.entries())
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([, f]) => f);
+      return {
+        ...latest,
+        frames
+      };
+    }
+
+    function saveLightCache(dataset) {
+      try {
+        const trimmed = { ...dataset, archive_dates: [], frames: dataset.frames.slice(-MAX_CACHE_FRAMES) };
+        localStorage.setItem(CACHE_KEY, JSON.stringify(trimmed));
+      } catch (_) {}
+    }
+
+    async function loadDatasetSafe() {
+      if (state.reloadController) state.reloadController.abort();
+      const controller = new AbortController();
+      state.reloadController = controller;
+      state.loading = true;
+      const reloadBtn = document.getElementById("btnReload");
+      if (reloadBtn) reloadBtn.disabled = true;
+
+      try {
+        const res = await fetch(`${DATASET_URL}?t=${Date.now()}`, { cache: "no-store", signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const base = validateDataset(await res.json());
+        if (!base) throw new Error("schema mismatch");
+
+        const archiveList = [];
+        const dates = Array.isArray(base.archive_dates) ? base.archive_dates.slice(-20) : [];
+        for (const d of dates) {
+          try {
+            const r = await fetch(`./data/archive/spdr/${encodeURIComponent(d)}.json?t=${Date.now()}`, {
+              cache: "no-store",
+              signal: controller.signal
+            });
+            if (r.ok) {
+              const parsedArch = validateDataset(await r.json());
+              if (parsedArch) archiveList.push(parsedArch);
+            }
+          } catch (_) {}
+        }
+
+        const merged = mergeDatasets([...archiveList, base]) || base;
+        saveLightCache(merged);
+        return { dataset: merged, mode: "live", errorReason: "" };
+      } catch (err) {
+        if (err && err.name === "AbortError") return null;
+        const reason = err instanceof Error ? err.message : "fetch error";
+        try {
+          const cached = validateDataset(JSON.parse(localStorage.getItem(CACHE_KEY) || "null"));
+          if (cached) return { dataset: cached, mode: "cache", errorReason: reason };
+        } catch (_) {}
+        return { dataset: null, mode: "error", errorReason: reason };
+      } finally {
+        if (state.reloadController === controller) {
+          state.reloadController = null;
+          state.loading = false;
+          if (reloadBtn) reloadBtn.disabled = false;
+        }
+      }
+    }
+
+    function pickHorizon(horizonsObj, horizon) {
+      if (!horizonsObj || typeof horizonsObj !== "object") return null;
+      return horizonsObj[horizon] || horizonsObj["1D"] || horizonsObj["5D"] || null;
+    }
+
+    function resolveTileMetric(item, frame) {
+      const tiles = Array.isArray(frame?.tiles) ? frame.tiles : [];
+      const found = tiles.find(t => t.us === item.us && t.jp === item.jp) || tiles.find(t => t.us === item.us);
+      const h = pickHorizon(found?.horizons, state.horizon);
+      if (!found || !h) {
+        return {
+          isMissing: true,
+          rs: null,
+          ret: null,
+          vol: null,
+          flags: ["MISSING"],
+          signal: "NONE",
+          asOf: frame?.date || "-",
+          lagBdays: 0,
+          corr: item.corr,
+          th: item.th,
+          src: item.src,
+          name: item.name
+        };
+      }
+      const flags = Array.isArray(found.flags) ? [...found.flags] : [];
+      const lagBdays = Number(found.lag_bdays ?? 0);
+      if (lagBdays > 0 && !flags.includes("STALE")) flags.push("STALE");
+      return {
+        isMissing: false,
+        rs: typeof h.rs === "number" ? h.rs : null,
+        ret: typeof h.ret === "number" ? h.ret : null,
+        vol: typeof h.vol_ratio === "number" ? h.vol_ratio : null,
+        flags,
+        signal: h.signal || "NONE",
+        asOf: found.as_of || frame.date,
+        lagBdays,
+        corr: typeof found.corr_spy === "number" ? found.corr_spy : item.corr,
+        th: item.th,
+        src: item.src,
+        name: found.name || item.name
+      };
+    }
+
+    function flowStrength(m, isCenter) {
+      if (m.isMissing) return 0;
+      const parts = [];
+      if (state.useRS && !isCenter && typeof m.rs === "number") parts.push(Math.max(-1, Math.min(1, m.rs / 0.025)));
+      if (state.useRet && typeof m.ret === "number") parts.push(Math.max(-1, Math.min(1, m.ret / 0.025)));
+      if (!parts.length && !state.useVol) return 0;
+      const base = parts.length ? parts.reduce((a, b) => a + b, 0) / parts.length : 0;
+      if (!state.useVol || typeof m.vol !== "number") return base;
+      const volScale = Math.max(0.35, Math.min(1.25, m.vol / (m.th || 1.2)));
+      return parts.length ? base * volScale : (m.vol >= (m.th || 1.2) ? 0.35 : -0.25);
+    }
+
+    function bgForStrength(s, isMissing = false) {
+      if (isMissing) return "var(--panel-2)";
+      if (s >= 0.55) return "var(--pos-strong)";
+      if (s >= 0.14) return "var(--pos-weak)";
+      if (s <= -0.55) return "var(--neg-strong)";
+      if (s <= -0.14) return "var(--neg-weak)";
+      return "var(--neutral)";
+    }
+
+    function fmtPct(v) {
+      if (v === null || v === undefined || !Number.isFinite(v)) return "—";
+      const pct = v * 100;
+      return `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`;
+    }
+
+    function fmtVol(v) {
+      if (v === null || v === undefined || !Number.isFinite(v)) return "—";
+      return `${v.toFixed(2)}x`;
+    }
+
+    function renderFredStrip(ctx) {
+      const c = ctx && typeof ctx === "object" ? ctx : {};
+      const asOf = c.as_of ?? "-";
+      const ust = typeof c.ust_10y === "number" ? `${c.ust_10y.toFixed(2)}%` : "—";
+      const vix = typeof c.vix === "number" ? c.vix.toFixed(2) : "—";
+      const hy = typeof c.hy_spread_bps === "number" ? `${Math.round(c.hy_spread_bps)}bps` : "—";
+      const regime = c.regime_label ?? "UNKNOWN";
+      document.getElementById("fredStrip").innerHTML =
+        `<span>FRED (非加算・参考): <strong>as_of ${escapeHtml(asOf)}</strong></span>` +
+        `<span>10Y: <strong>${escapeHtml(ust)}</strong></span>` +
+        `<span>VIX: <strong>${escapeHtml(vix)}</strong></span>` +
+        `<span>HY: <strong>${escapeHtml(hy)}</strong></span>` +
+        `<span class="mode-badge">${escapeHtml(regime)}</span>`;
+    }
+
+    function render() {
+      const frames = state.dataset?.frames || [];
+      const slider = document.getElementById("timeSlider");
+      if (!frames.length) {
+        slider.max = "0";
+        slider.value = "0";
+        document.getElementById("dateLabel").textContent = "-";
+        document.getElementById("frameCountLabel").textContent = "0 / 0";
+        document.getElementById("modeBadge").textContent = state.mode;
+        document.getElementById("errLabel").textContent = state.errorReason ? `(${state.errorReason})` : "";
+        renderFredStrip(state.dataset?.fred_context);
+        return;
+      }
+
+      state.idx = Math.max(0, Math.min(frames.length - 1, state.idx));
+      const frame = frames[state.idx];
+
+      slider.max = String(frames.length - 1);
+      slider.value = String(state.idx);
+      slider.setAttribute("aria-valuetext", frame.date);
+      document.getElementById("btnPrev").disabled = state.idx <= 0;
+      document.getElementById("btnNext").disabled = state.idx >= frames.length - 1;
+      document.getElementById("dateLabel").textContent = frame.date;
+      document.getElementById("frameCountLabel").textContent = `${state.idx + 1} / ${frames.length}`;
+      document.getElementById("modeBadge").textContent = state.mode;
+      document.getElementById("provBadgeWrap").innerHTML = frame.is_provisional ? `<span class="prov-badge">PROVISIONAL</span>` : "";
+      document.getElementById("schemaBadge").textContent = `v${state.dataset.schema_version || "1.0.0"}`;
+      document.getElementById("asOfLabel").textContent = `as_of: ${state.dataset.calendar_as_of || frame.date}`;
+      document.getElementById("errLabel").textContent = state.errorReason ? `(${state.errorReason})` : "";
+
+      renderFredStrip(state.dataset.fred_context);
+
+      document.querySelectorAll(".band").forEach(sec => {
+        const b = sec.dataset.band;
+        const isCol = !!state.collapsed[b];
+        sec.classList.toggle("collapsed", isCol);
+        sec.querySelector(".band-title").textContent = `${isCol ? "▲" : "▼"} ${b}（${BAND_META[b] || b}）`;
+      });
+
+      const bm = frame.benchmark || {};
+      const bh = pickHorizon(bm.horizons, state.horizon) || {};
+      const bmFlags = Array.isArray(bm.flags) ? [...bm.flags] : [];
+      const bmLag = Number(bm.lag_bdays ?? 0);
+      if (bmLag > 0 && !bmFlags.includes("STALE")) bmFlags.push("STALE");
+      const bmMetric = {
+        isMissing: typeof bh.ret !== "number",
+        ret: typeof bh.ret === "number" ? bh.ret : null,
+        vol: typeof bh.vol_ratio === "number" ? bh.vol_ratio : null,
+        th: CENTER_DEF.th
+      };
+      const bmStrength = flowStrength(bmMetric, true);
+      const centerEl = document.getElementById("centerLane");
+      centerEl.style.background = bgForStrength(bmStrength, bmMetric.isMissing);
+      centerEl.className = `center-lane ${bh.signal === "BUY" ? "buy" : (bh.signal === "SELL" ? "sell" : "")}`;
+      centerEl.innerHTML = `
+        <div class="center-top">
+          <span>${escapeHtml(CENTER_DEF.ticker)} ${escapeHtml(CENTER_DEF.name)}</span>
+          <span class="badges">${bmFlags.map(f => `<span class="badge warn">${escapeHtml(f)}</span>`).join("")}</span>
+        </div>
+        <div class="center-sub">
+          ${escapeHtml(bm.as_of || frame.date)}${bmLag > 0 ? ` (+${bmLag}d)` : ""} | 騰落 ${fmtPct(bmMetric.ret)} | 比率 ${fmtVol(bmMetric.vol)} | 強度 ${bmMetric.isMissing ? "—" : bmStrength.toFixed(2)}
+        </div>
+      `;
+
+      let staleCount = bmFlags.includes("STALE") ? 1 : 0;
+      let missingCount = bmMetric.isMissing ? 1 : 0;
+
+      for (const band of ["topOuter", "topInner", "bottomInner", "bottomOuter"]) {
+        const grid = document.getElementById(`grid-${band}`);
+        const list = ITEMS.filter(x => x.band === band);
+        const resolved = list.map(item => ({ item, m: resolveTileMetric(item, frame) }));
+
+        for (const { m } of resolved) {
+          if (m.flags.includes("STALE")) staleCount += 1;
+          if (m.isMissing) missingCount += 1;
+        }
+
+        const corrs = resolved.map(x => Number(x.m.corr)).filter(Number.isFinite);
+        const subEl = document.getElementById(`sub-${band}`);
+        if (subEl) {
+          subEl.textContent = corrs.length
+            ? `${resolved.length}銘柄・corr ${Math.min(...corrs).toFixed(2)}~${Math.max(...corrs).toFixed(2)}`
+            : `${resolved.length}銘柄・位置固定`;
+        }
+
+        grid.innerHTML = resolved.map(({ item, m }) => {
+          const s = flowStrength(m, false);
+          const matched = state.eventFilter === "ALL" || m.flags.includes(state.eventFilter);
+          const cls = [
+            "tile",
+            m.isMissing ? "missing" : "",
+            !m.isMissing && m.signal === "BUY" ? "buy" : "",
+            !m.isMissing && m.signal === "SELL" ? "sell" : "",
+            matched ? "" : "hidden-dim"
+          ].filter(Boolean).join(" ");
+          const flagBadges = m.flags.map(f => `<span class="badge warn">${escapeHtml(f)}</span>`).join("");
+          const footRight = m.lagBdays > 0 ? `+${m.lagBdays}d` : fmtVol(m.vol);
+          return `
+            <div class="${cls}" style="background:${bgForStrength(s, m.isMissing)}">
+              <div class="tile-row1">
+                <span class="tile-title">${escapeHtml(item.us)} ${escapeHtml(m.name)}</span>
+                <span class="badges"><span class="badge">${escapeHtml(item.jp.replace(".T", ""))}</span>${flagBadges}</span>
+              </div>
+              <div class="tile-row2">
+                <span>RS ${fmtPct(m.rs)}</span>
+                <span>Ret ${fmtPct(m.ret)}</span>
+              </div>
+              <div class="tile-row3">
+                <span>c ${Number(m.corr).toFixed(2)}</span>
+                <span>${escapeHtml(footRight)}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("staleSummary").textContent = `STALE: ${staleCount} / MISSING: ${missingCount}`;
+    }
+
+    function setIndex(rawIdx, { immediate = false } = {}) {
+      const len = state.dataset?.frames?.length || 0;
+      if (!len) return;
+      const clamped = Math.max(0, Math.min(len - 1, Number.isFinite(Number(rawIdx)) ? Number(rawIdx) : 0));
+      state.idx = clamped;
+      document.getElementById("timeSlider").value = String(clamped);
+      document.getElementById("dateLabel").textContent = state.dataset.frames[clamped]?.date || "-";
 
       if (immediate) {
         if (state.rafId !== null) {
           cancelAnimationFrame(state.rafId);
           state.rafId = null;
         }
-        renderFrame(clamped);
+        render();
         return;
       }
-
       if (state.rafId === null) {
         state.rafId = requestAnimationFrame(() => {
           state.rafId = null;
-          renderFrame(state.index);
+          render();
         });
       }
     }
 
-    function applyDatasets(datasets, sourceLabel) {
-      stopPlay();
-      const list = Array.isArray(datasets) ? datasets : [datasets];
-      const byDate = new Map();
-      let latestCtx = null;
-      let calendarAsOf = "—";
-      let contract = "unknown";
+    function bindEvents() {
+      document.querySelectorAll("#horizonSeg button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#horizonSeg button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.horizon = btn.dataset.h;
+          render();
+        });
+      });
 
-      for (const ds of list) {
-        if (!ds || typeof ds !== "object") continue;
-        calendarAsOf = ds.calendar_as_of || calendarAsOf;
-        contract = ds.contracts?.fred_scoring || contract;
-        if (ds.fred_context) latestCtx = ds.fred_context;
-        for (const f of Array.isArray(ds.frames) ? ds.frames : []) {
-          if (f?.date) byDate.set(f.date, f);
+      document.getElementById("chkRS").addEventListener("change", e => { state.useRS = e.target.checked; render(); });
+      document.getElementById("chkRet").addEventListener("change", e => { state.useRet = e.target.checked; render(); });
+      document.getElementById("chkVol").addEventListener("change", e => { state.useVol = e.target.checked; render(); });
+
+      document.getElementById("btnExpandAll").addEventListener("click", () => {
+        Object.keys(state.collapsed).forEach(k => { state.collapsed[k] = false; });
+        render();
+      });
+
+      document.getElementById("btnCollapseAll").addEventListener("click", () => {
+        Object.keys(state.collapsed).forEach(k => { state.collapsed[k] = true; });
+        render();
+      });
+
+      document.querySelectorAll(".band-hdr").forEach(hdr => {
+        hdr.addEventListener("click", () => {
+          const b = hdr.closest(".band").dataset.band;
+          state.collapsed[b] = !state.collapsed[b];
+          render();
+        });
+      });
+
+      document.getElementById("paletteSelect").addEventListener("change", e => {
+        state.palette = e.target.value;
+        document.body.dataset.palette = state.palette;
+      });
+
+      document.getElementById("eventFilter").addEventListener("change", e => {
+        state.eventFilter = e.target.value;
+        render();
+      });
+
+      document.getElementById("timeSlider").addEventListener("input", e => {
+        stopPlayback();
+        setIndex(e.target.value, { immediate: false });
+      });
+
+      document.getElementById("timeSlider").addEventListener("change", e => {
+        setIndex(e.target.value, { immediate: true });
+      });
+
+      document.getElementById("btnPrev").addEventListener("click", () => {
+        stopPlayback();
+        setIndex(state.idx - 1, { immediate: true });
+      });
+
+      document.getElementById("btnNext").addEventListener("click", () => {
+        stopPlayback();
+        setIndex(state.idx + 1, { immediate: true });
+      });
+
+      document.getElementById("btnPlay").addEventListener("click", () => {
+        if (state.playing) {
+          stopPlayback();
+          return;
         }
-      }
+        const len = state.dataset?.frames?.length || 0;
+        if (len <= 1) return;
+        state.playing = true;
+        document.getElementById("btnPlay").textContent = "停止";
+        state.timer = setInterval(() => {
+          const curLen = state.dataset?.frames?.length || 1;
+          setIndex((state.idx + 1) % curLen, { immediate: true });
+        }, 700);
+      });
 
-      state.frames = Array.from(byDate.entries())
-        .sort((a, b) => a[0].localeCompare(b[0]))
-        .map(([, f]) => f);
+      document.getElementById("btnReload").addEventListener("click", async () => {
+        stopPlayback();
+        const res = await loadDatasetSafe();
+        if (!res) return;
+        state.dataset = res.dataset;
+        state.mode = res.mode;
+        state.errorReason = res.errorReason;
+        state.idx = Math.max(0, (res.dataset?.frames?.length || 1) - 1);
+        render();
+      });
 
-      const maxIdx = Math.max(0, state.frames.length - 1);
-      els.slider.min = "0";
-      els.slider.max = String(maxIdx);
-      els.slider.step = "1";
-      els.minTick.textContent = state.frames[0]?.date || "—";
-      els.maxTick.textContent = state.frames[maxIdx]?.date || "—";
-      els.metaLine.textContent = `${sourceLabel} · as_of ${calendarAsOf} · ${contract}`;
+      document.getElementById("btnGlossary").addEventListener("click", openGlossary);
+      document.getElementById("btnGlossaryClose").addEventListener("click", () => {
+        document.getElementById("glossaryModal").style.display = "none";
+      });
+      document.getElementById("glossaryModal").addEventListener("click", e => {
+        if (e.target.id === "glossaryModal") e.currentTarget.style.display = "none";
+      });
+      document.getElementById("glossarySearch").addEventListener("input", e => {
+        state.glossaryQuery = e.target.value;
+        if (glossaryCache) document.getElementById("glossaryBody").innerHTML = renderGlossaryItems(glossaryCache);
+      });
+      document.getElementById("glossaryScope").addEventListener("change", e => {
+        state.glossaryScope = e.target.value;
+        if (glossaryCache) document.getElementById("glossaryBody").innerHTML = renderGlossaryItems(glossaryCache);
+      });
 
-      renderFred(latestCtx);
-      setIndex(maxIdx, { immediate: true });
+      window.addEventListener("pagehide", () => {
+        stopPlayback();
+        if (state.reloadController) state.reloadController.abort();
+      });
     }
 
-    async function loadFromRepo() {
-      try {
-        const res = await fetch("./data/spdr_dataset_v1.json", { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const base = await res.json();
-
-        const extra = [];
-        const dates = Array.isArray(base.archive_dates) ? base.archive_dates : [];
-        for (const d of dates.slice(-30)) {
-          try {
-            const r = await fetch(`./data/archive/spdr/${d}.json`, { cache: "no-store" });
-            if (r.ok) extra.push(await r.json());
-          } catch (_) {}
-        }
-        applyDatasets([...extra, base], "spdr_dataset_v1.json");
-      } catch (err) {
-        els.metaLine.textContent = `読込失敗: ${err.message}`;
-      }
-    }
-
-    els.slider.addEventListener("input", (e) => {
-      stopPlay();
-      setIndex(e.target.value, { immediate: false });
-    });
-    els.slider.addEventListener("change", (e) => setIndex(e.target.value, { immediate: true }));
-    els.prevBtn.addEventListener("click", () => { stopPlay(); setIndex(state.index - 1, { immediate: true }); });
-    els.nextBtn.addEventListener("click", () => { stopPlay(); setIndex(state.index + 1, { immediate: true }); });
-    els.latestBtn.addEventListener("click", () => { stopPlay(); setIndex(state.frames.length - 1, { immediate: true }); });
-
-    els.playBtn.addEventListener("click", () => {
-      if (state.timer !== null) { stopPlay(); return; }
-      if (state.frames.length <= 1) return;
-      if (state.index >= state.frames.length - 1) setIndex(0, { immediate: true });
-      els.playBtn.textContent = "❚❚";
-      state.timer = setInterval(() => {
-        if (state.index >= state.frames.length - 1) { stopPlay(); return; }
-        setIndex(state.index + 1, { immediate: true });
-      }, 900);
-    });
-
-    els.reloadBtn.addEventListener("click", loadFromRepo);
-
-    els.fileInput.addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      const parsed = [];
-      for (const f of files) {
-        try { parsed.push(JSON.parse(await f.text())); } catch (_) {}
-      }
-      if (parsed.length) applyDatasets(parsed, files.map((f) => f.name).join(", "));
-      e.target.value = "";
-    });
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") { stopPlay(); setIndex(state.index - 1, { immediate: true }); }
-      else if (e.key === "ArrowRight") { stopPlay(); setIndex(state.index + 1, { immediate: true }); }
-    });
-
-    loadFromRepo();
+    (async function init() {
+      bindEvents();
+      const res = await loadDatasetSafe();
+      if (!res) return;
+      state.dataset = res.dataset;
+      state.mode = res.mode;
+      state.errorReason = res.errorReason;
+      state.idx = Math.max(0, (res.dataset?.frames?.length || 1) - 1);
+      render();
+    })();
   </script>
 </body>
 </html>
