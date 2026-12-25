@@ -75,10 +75,13 @@ jobs:
 
       - name: Run unit tests (if present)
         run: |
-          if [ -d tests ] && python -m pytest --version >/dev/null 2>&1; then
+          if [ -d tests ]; then
+            if ! python -m pytest --version >/dev/null 2>&1; then
+              python -m pip install -q pytest
+            fi
             PYTHONPATH=. python -m pytest -q
           else
-            echo "pytest not installed or tests/ missing; skipping unit tests."
+            echo "tests/ missing; skipping unit tests."
           fi
 
       - name: Commit and push updated dataset
