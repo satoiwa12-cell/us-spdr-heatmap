@@ -90,10 +90,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/spdr_dataset_v1.json data/archive/spdr 2>/dev/null || true
+          git add data/spdr_dataset_v1.json data/archive/spdr/index.json data/archive/spdr 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
           fi
-          git commit -m "chore(spdr): update spdr_dataset_v1.json"
+          git commit -m "chore(spdr): update spdr_dataset_v1.json and archive index"
           git push
