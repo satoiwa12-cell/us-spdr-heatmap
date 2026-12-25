@@ -5,9 +5,11 @@ import io
 import json
 import math
 import os
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -140,19 +142,36 @@ def fetch_fred_context_from_seed(seed_dataset: dict[str, Any] | None) -> dict[st
     return merged
 
 
-def _fetch_fred_latest_obs(series_id: str, timeout_sec: float = 8.0) -> tuple[float | None, str | None]:
-    """FRED公式CSV (fredgraph.csv) から直近の有効数値と観測日を返す。失敗時は (None, None)。"""
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
+def _fetch_fred_latest_obs(
+    series_id: str,
+    timeout_sec: float = 20.0,
+    lookback_days: int = 180,
+    retries: int = 1,
+) -> tuple[float | None, str | None]:
+    """FRED公式CSV (fredgraph.csv) から直近期間の有効数値と観測日を返す。失敗時は (None, None)。"""
+    start_date = (datetime.now(timezone.utc) - timedelta(days=lookback_days)).strftime("%Y-%m-%d")
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={start_date}"
     req = urllib.request.Request(url, headers={"User-Agent": "us-spdr-heatmap/1.0"})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
-            status = getattr(resp, "status", None)
-            text = resp.read().decode("utf-8", errors="replace")
-    except urllib.error.HTTPError as exc:
-        print(f"[fred] {series_id}: HTTP {exc.code} ({exc.reason})")
-        return None, None
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        print(f"[fred] {series_id}: fetch error: {exc}")
+
+    text: str | None = None
+    status: int | None = None
+    for attempt in range(retries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+                status = getattr(resp, "status", None)
+                text = resp.read().decode("utf-8", errors="replace")
+            break
+        except urllib.error.HTTPError as exc:
+            print(f"[fred] {series_id}: HTTP {exc.code} ({exc.reason})")
+            return None, None
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            if attempt < retries:
+                time.sleep(1.5)
+                continue
+            print(f"[fred] {series_id}: fetch error: {exc}")
+            return None, None
+
+    if not text:
         return None, None
 
     reader = csv.reader(io.StringIO(text))
@@ -202,7 +221,7 @@ def fetch_fred_context_live(
     seed_dataset: dict[str, Any] | None,
     *,
     enable_network: bool | None = None,
-    timeout_sec: float = 8.0,
+    timeout_sec: float = 20.0,
 ) -> dict[str, Any]:
     """FRED実取得を優先し、欠損項目のみシードで補完する（非加算・0埋め禁止）。"""
     base = fetch_fred_context_from_seed(seed_dataset)
