@@ -1,6 +1,12 @@
 from __future__ import annotations
 
+import csv
+import io
 import json
+import math
+import os
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -132,3 +138,93 @@ def fetch_fred_context_from_seed(seed_dataset: dict[str, Any] | None) -> dict[st
     merged = dict(default_ctx)
     merged.update(seed_dataset["fred_context"])
     return merged
+
+
+def _fetch_fred_latest_obs(series_id: str, timeout_sec: float = 8.0) -> tuple[float | None, str | None]:
+    """FRED公式CSV (fredgraph.csv) から直近の有効数値と観測日を返す。失敗時は (None, None)。"""
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
+    req = urllib.request.Request(url, headers={"User-Agent": "us-spdr-heatmap/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            text = resp.read().decode("utf-8", errors="replace")
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return None, None
+
+    reader = csv.reader(io.StringIO(text))
+    header = next(reader, None)
+    if not header or len(header) < 2:
+        return None, None
+
+    latest_val: float | None = None
+    latest_date: str | None = None
+    for row in reader:
+        if len(row) < 2:
+            continue
+        obs_date, raw_val = row[0].strip(), row[1].strip()
+        if not raw_val or raw_val == ".":
+            continue
+        try:
+            val = float(raw_val)
+        except ValueError:
+            continue
+        if math.isfinite(val):
+            latest_val = val
+            latest_date = obs_date
+    return latest_val, latest_date
+
+
+def _derive_regime_label(
+    ust_10y: float | None,
+    vix: float | None,
+    hy_spread_bps: float | None,
+) -> str:
+    """非加算の文脈ラベル算出。1つでも欠損があれば UNKNOWN に固定。"""
+    if ust_10y is None or vix is None or hy_spread_bps is None:
+        return "UNKNOWN"
+    if vix >= 25.0 or hy_spread_bps >= 500.0:
+        return "RISK_OFF"
+    if vix < 18.0 and hy_spread_bps < 350.0:
+        return "RISK_ON"
+    return "NEUTRAL"
+
+
+def fetch_fred_context_live(
+    seed_dataset: dict[str, Any] | None,
+    *,
+    enable_network: bool | None = None,
+    timeout_sec: float = 8.0,
+) -> dict[str, Any]:
+    """FRED実取得を優先し、欠損項目のみシードで補完する（非加算・0埋め禁止）。"""
+    base = fetch_fred_context_from_seed(seed_dataset)
+    if enable_network is None:
+        env_flag = os.environ.get("ENABLE_FRED_FETCH", "1").strip().lower()
+        enable_network = env_flag not in {"0", "false", "no", "off"}
+
+    if not enable_network:
+        return base
+
+    ust_val, ust_date = _fetch_fred_latest_obs("DGS10", timeout_sec=timeout_sec)
+    vix_val, vix_date = _fetch_fred_latest_obs("VIXCLS", timeout_sec=timeout_sec)
+    hy_pct, hy_date = _fetch_fred_latest_obs("BAMLH0A0HYM2", timeout_sec=timeout_sec)
+    hy_bps = round(hy_pct * 100.0, 2) if hy_pct is not None else None
+
+    ust_10y = ust_val if ust_val is not None else base.get("ust_10y")
+    vix = vix_val if vix_val is not None else base.get("vix")
+    hy_spread_bps = hy_bps if hy_bps is not None else base.get("hy_spread_bps")
+
+    dates = [d for d in (ust_date, vix_date, hy_date, base.get("as_of")) if isinstance(d, str) and d]
+    as_of = max(dates) if dates else None
+
+    regime_label = _derive_regime_label(
+        ust_10y if isinstance(ust_10y, (int, float)) else None,
+        vix if isinstance(vix, (int, float)) else None,
+        hy_spread_bps if isinstance(hy_spread_bps, (int, float)) else None,
+    )
+
+    return {
+        "as_of": as_of,
+        "ust_10y": ust_10y,
+        "vix": vix,
+        "hy_spread_bps": hy_spread_bps,
+        "regime_label": regime_label,
+    }
