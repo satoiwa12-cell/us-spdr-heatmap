@@ -146,17 +146,24 @@ def _fetch_fred_latest_obs(series_id: str, timeout_sec: float = 8.0) -> tuple[fl
     req = urllib.request.Request(url, headers={"User-Agent": "us-spdr-heatmap/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            status = getattr(resp, "status", None)
             text = resp.read().decode("utf-8", errors="replace")
-    except (urllib.error.URLError, TimeoutError, OSError):
+    except urllib.error.HTTPError as exc:
+        print(f"[fred] {series_id}: HTTP {exc.code} ({exc.reason})")
+        return None, None
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        print(f"[fred] {series_id}: fetch error: {exc}")
         return None, None
 
     reader = csv.reader(io.StringIO(text))
     header = next(reader, None)
     if not header or len(header) < 2:
+        print(f"[fred] {series_id}: invalid CSV header (status={status}, header={header})")
         return None, None
 
     latest_val: float | None = None
     latest_date: str | None = None
+    valid_rows = 0
     for row in reader:
         if len(row) < 2:
             continue
@@ -170,6 +177,9 @@ def _fetch_fred_latest_obs(series_id: str, timeout_sec: float = 8.0) -> tuple[fl
         if math.isfinite(val):
             latest_val = val
             latest_date = obs_date
+            valid_rows += 1
+
+    print(f"[fred] {series_id}: status={status}, rows={valid_rows}, latest={latest_val} ({latest_date})")
     return latest_val, latest_date
 
 
@@ -201,6 +211,7 @@ def fetch_fred_context_live(
         enable_network = env_flag not in {"0", "false", "no", "off"}
 
     if not enable_network:
+        print("[fred] network fetch disabled via ENABLE_FRED_FETCH; using seed")
         return base
 
     ust_val, ust_date = _fetch_fred_latest_obs("DGS10", timeout_sec=timeout_sec)
@@ -221,6 +232,10 @@ def fetch_fred_context_live(
         hy_spread_bps if isinstance(hy_spread_bps, (int, float)) else None,
     )
 
+    print(
+        f"[fred] summary: as_of={as_of}, ust_10y={ust_10y}, vix={vix}, "
+        f"hy_spread_bps={hy_spread_bps}, regime={regime_label}"
+    )
     return {
         "as_of": as_of,
         "ust_10y": ust_10y,
