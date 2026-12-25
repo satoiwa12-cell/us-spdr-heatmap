@@ -1,1 +1,761 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>米国SPDR先行ヒートマップ (SPY基準)</title>
+  <style>
+    :root {
+      --bg: #0b1017;
+      --panel: #121a24;
+      --panel-2: #172230;
+      --text: #e6edf5;
+      --muted: #8fa2b8;
+      --border: #253447;
+      --buy: #22c55e;
+      --sell: #ef4444;
+      --neutral: #1e2d3f;
+      --pos-strong: #0e7a53;
+      --pos-weak: #13473a;
+      --neg-strong: #992b28;
+      --neg-weak: #522429;
+      --accent: #38bdf8;
+    }
 
+    body[data-palette="amber"] {
+      --pos-strong: #15803d;
+      --pos-weak: #1b4332;
+      --neg-strong: #b45309;
+      --neg-weak: #5c3a16;
+    }
+
+    body[data-palette="contrast"] {
+      --pos-strong: #059669;
+      --pos-weak: #0f3d35;
+      --neg-strong: #dc2626;
+      --neg-weak: #4c1d24;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
+      position: sticky;
+      top: 6px;
+      z-index: 30;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .seg button, .btn, select {
+      background: transparent;
+      color: var(--text);
+      border: 0;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .seg button.active {
+      background: var(--accent);
+      color: #061018;
+      font-weight: 700;
+    }
+
+    .btn, select {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 4px 8px 8px;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: -1px;
+    }
+
+    .timeline {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px 10px;
+      align-items: center;
+    }
+
+    .timeline input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    .meta-line {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .fred-strip {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    .fred-strip strong { color: var(--text); }
+
+    .banner {
+      display: none;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .banner.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+    }
+
+    .banner.error {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.6);
+      color: #fecaca;
+    }
+
+    .mode-badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .band {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+
+    .band-hdr {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 0;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .band-sub {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 11px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px;
+    }
+
+    .band.collapsed .grid { display: none; }
+
+    .tile {
+      border-radius: 8px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: 4px solid transparent;
+      background: var(--neutral);
+      min-width: 0;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .tile.buy { border-left-color: var(--buy); }
+    .tile.sell { border-left-color: var(--sell); }
+    .tile.missing { border-style: dashed; border-color: rgba(251, 191, 36, 0.55); }
+    .tile.na { border-left-color: #94a3b8; }
+
+    .tile-row1 {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .tile-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badges {
+      display: inline-flex;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      font-size: 10px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .badge.warn {
+      background: rgba(245, 158, 11, 0.25);
+      border-color: rgba(245, 158, 11, 0.6);
+    }
+
+    .tile-row2 {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 3px;
+    }
+
+    .tile-row3 {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: rgba(230, 237, 245, 0.85);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .center-lane {
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      background: var(--neutral);
+    }
+
+    .center-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .center-sub {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: rgba(230, 237, 245, 0.92);
+    }
+
+    .hidden-dim { opacity: 0.35; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      padding: 12px;
+      overflow: auto;
+    }
+
+    .modal-card {
+      max-width: 640px;
+      margin: 24px auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .modal-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .dl {
+      margin: 0;
+      display: grid;
+      grid-template-columns: 148px minmax(0, 1fr);
+      gap: 6px 10px;
+      font-size: 12px;
+    }
+
+    .dl dt { color: var(--muted); }
+    .dl dd { margin: 0; font-weight: 600; word-break: break-word; }
+  </style>
+</head>
+<body data-palette="emerald">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="seg" id="horizonSeg">
+        <button data-h="1D" type="button">1D</button>
+        <button data-h="3D" type="button">3D</button>
+        <button data-h="5D" class="active" type="button">5D</button>
+        <button data-h="20D" type="button">20D</button>
+      </div>
+
+      <div class="seg" id="metricSeg">
+        <button data-m="rs" class="active" type="button">RS</button>
+        <button data-m="ret" type="button">騰落</button>
+        <button data-m="vol_ratio" type="button">代金比(日次)</button>
+      </div>
+
+      <button class="btn" id="btnReload" type="button">再読込</button>
+      <button class="btn" id="btnExpandAll" type="button">全展開</button>
+      <button class="btn" id="btnCollapseAll" type="button">全折畳</button>
+
+      <select id="paletteSelect" aria-label="配色">
+        <option value="emerald">配色: 翠/珊瑚(推奨)</option>
+        <option value="amber">配色: 緑/琥珀</option>
+        <option value="contrast">配色: 高コントラスト</option>
+      </select>
+
+      <select id="eventFilter" aria-label="イベント絞り込み">
+        <option value="ALL">イベント: 全</option>
+        <option value="DIV">配当落ち(DIV)</option>
+        <option value="LOW">低流動性(LOW)</option>
+        <option value="STALE">遅延(STALE)</option>
+        <option value="MISSING">欠損(MISSING)</option>
+      </select>
+    </div>
+
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--pos-strong)"></i>流入強</span>
+      <span><i class="swatch" style="background:var(--pos-weak)"></i>流入弱</span>
+      <span><i class="swatch" style="background:var(--neutral)"></i>中立</span>
+      <span><i class="swatch" style="background:var(--neg-weak)"></i>流出弱</span>
+      <span><i class="swatch" style="background:var(--neg-strong)"></i>流出強</span>
+      <span><i class="swatch" style="background:var(--buy)"></i>LEAD_BUY</span>
+      <span><i class="swatch" style="background:var(--sell)"></i>DIVERGENCE</span>
+    </div>
+
+    <div class="timeline">
+      <button class="btn" id="btnPlay" type="button">再生</button>
+      <input type="range" id="timeSlider" min="0" max="0" value="0" />
+      <span id="dateLabel" style="font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;">-</span>
+      <div class="meta-line">
+        <span>
+          基準: SPY (ET / US[t]→JP[t+1])
+          <span id="staleSummary" style="margin-left:8px;">STALE: 0 / MISSING: 0</span>
+        </span>
+        <span>
+          <span class="mode-badge" id="forecastBadge">LOADING</span>
+          <span id="asOfLabel" style="margin-left:6px;">as_of: -</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="fred-strip" id="fredStrip">読込中...</div>
+    <div class="banner error" id="errorBanner"></div>
+    <div class="banner warn" id="driftBanner"></div>
+    <div class="banner warn" id="degradeBanner"></div>
+
+    <section class="band" data-band="topOuter">
+      <button class="band-hdr" type="button">
+        <span class="band-title">▼ topOuter（景気感応・代替）</span>
+        <span class="band-sub" id="sub-topOuter">-</span>
+      </button>
+      <div class="grid" id="grid-topOuter"></div>
+    </section>
+
+    <section class="band" data-band="topInner">
+      <button class="band-hdr" type="button">
+        <span class="band-title">▼ topInner（コア・高連動）</span>
+        <span class="band-sub" id="sub-topInner">-</span>
+      </button>
+      <div class="grid" id="grid-topInner"></div>
+    </section>
+
+    <section class="center-lane" id="centerLane">
+      <div class="center-top"><span>SPY S&amp;P500連動(基準BM)</span></div>
+      <div class="center-sub">データ読込待ち...</div>
+    </section>
+
+    <section class="band" data-band="bottomInner">
+      <button class="band-hdr" type="button">
+        <span class="band-title">▼ bottomInner（金融・内需・ディフェンシブ）</span>
+        <span class="band-sub" id="sub-bottomInner">-</span>
+      </button>
+      <div class="grid" id="grid-bottomInner"></div>
+    </section>
+
+    <section class="band" data-band="bottomOuter">
+      <button class="band-hdr" type="button">
+        <span class="band-title">▼ bottomOuter（別枠TH・ヘッジ・N225参考）</span>
+        <span class="band-sub" id="sub-bottomOuter">-</span>
+      </button>
+      <div class="grid" id="grid-bottomOuter"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-card">
+      <div class="modal-hdr">
+        <strong id="modalTitle" style="font-size:14px;">詳細</strong>
+        <button class="btn" id="btnModalClose" type="button">閉じる</button>
+      </div>
+      <dl class="dl" id="modalBody"></dl>
+    </div>
+  </div>
+
+  <script>
+    const DATA_URL = "./data/spdr_dataset_v1.json";
+    const CONFIG_URL = "./config/pair_mapping_v1.json";
+
+    const BAND_META = {
+      topOuter: "景気感応・代替",
+      topInner: "コア・高連動",
+      bottomInner: "金融・内需・ディフェンシブ",
+      bottomOuter: "別枠TH・ヘッジ・N225参考"
+    };
+
+    const state = {
+      horizon: "5D",
+      metric: "rs",
+      eventFilter: "ALL",
+      idx: 0,
+      collapsed: { topOuter: false, topInner: false, bottomInner: false, bottomOuter: false },
+      playing: false,
+      timer: null,
+      dataset: null,
+      config: null,
+      driftWarnings: [],
+      tilesCache: []
+    };
+
+    const escapeHtml = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+
+    const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+    const fmtPct = (v) => isNum(v) ? `${v >= 0 ? "+" : ""}${(v * 100).toFixed(2)}%` : "—";
+    const fmtVol = (v) => isNum(v) ? `${v.toFixed(2)}x` : "—";
+    const fmtCorr = (v) => isNum(v) ? v.toFixed(2) : "—";
+
+    function bgForValue(val, metric, missing) {
+      if (missing || !isNum(val)) return "var(--panel-2)";
+      if (metric === "vol_ratio") {
+        if (val >= 1.5) return "var(--pos-strong)";
+        if (val >= 1.2) return "var(--pos-weak)";
+        if (val <= 0.75) return "var(--neg-weak)";
+        return "var(--neutral)";
+      }
+      if (val >= 0.015) return "var(--pos-strong)";
+      if (val >= 0.004) return "var(--pos-weak)";
+      if (val <= -0.015) return "var(--neg-strong)";
+      if (val <= -0.004) return "var(--neg-weak)";
+      return "var(--neutral)";
+    }
+
+    function detectConfigDrift(dataset, config) {
+      if (!dataset || !config || !Array.isArray(config.items)) return [];
+      const frames = Array.isArray(dataset.frames) ? dataset.frames : [];
+      if (!frames.length) return [];
+      const latestTiles = Array.isArray(frames[frames.length - 1].tiles) ? frames[frames.length - 1].tiles : [];
+      const byJp = new Map(latestTiles.map(t => [t.jp, t]));
+      const warnings = [];
+
+      if (config.items.length !== latestTiles.length) {
+        warnings.push(`タイル数不一致(Config:${config.items.length} / Data:${latestTiles.length})`);
+      }
+      for (const item of config.items) {
+        const tile = byJp.get(item.jp);
+        if (!tile) {
+          warnings.push(`${item.jp} がデータ未収録`);
+          continue;
+        }
+        if (tile.us !== item.us) {
+          warnings.push(`${item.jp} US不一致(Config:${item.us} / Data:${tile.us})`);
+        }
+        if (tile.band !== item.band) {
+          warnings.push(`${item.jp} バンド不一致(Config:${item.band} / Data:${tile.band})`);
+        }
+      }
+      return warnings;
+    }
+
+    async function loadAll() {
+      const errEl = document.getElementById("errorBanner");
+      errEl.style.display = "none";
+      errEl.textContent = "";
+
+      try {
+        const res = await fetch(DATA_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status} (${DATA_URL})`);
+        const json = await res.json();
+        if (!Array.isArray(json.frames) || json.frames.length === 0) {
+          throw new Error("frames が空です");
+        }
+        json.frames.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        state.dataset = json;
+        state.idx = json.frames.length - 1;
+
+        // 任意: Configドリフト照合（失敗時は無視して描画継続）
+        state.driftWarnings = [];
+        try {
+          const cfgRes = await fetch(CONFIG_URL, { cache: "no-store" });
+          if (cfgRes.ok) {
+            state.config = await cfgRes.json();
+            state.driftWarnings = detectConfigDrift(json, state.config);
+          }
+        } catch (_) {
+          state.config = null;
+        }
+
+        render();
+      } catch (e) {
+        document.getElementById("forecastBadge").textContent = "FETCH ERROR";
+        errEl.style.display = "block";
+        errEl.textContent = `spdr_dataset_v1.json の読込に失敗しました: ${e.message}`;
+      }
+    }
+
+    function render() {
+      const ds = state.dataset;
+      if (!ds) return;
+
+      const frames = ds.frames;
+      const slider = document.getElementById("timeSlider");
+      slider.max = String(Math.max(0, frames.length - 1));
+      slider.value = String(state.idx);
+
+      const frame = frames[state.idx] || frames[frames.length - 1];
+      const tiles = Array.isArray(frame.tiles) ? frame.tiles : [];
+      state.tilesCache = tiles;
+
+      document.getElementById("dateLabel").textContent = `${frame.date} ET`;
+
+      const driftEl = document.getElementById("driftBanner");
+      if (state.driftWarnings.length > 0) {
+        driftEl.style.display = "block";
+        driftEl.textContent = `Configドリフト注意: ${state.driftWarnings.join(" / ")}`;
+      } else {
+        driftEl.style.display = "none";
+      }
+
+      const enriched = tiles.map(t => {
+        const flags = Array.isArray(t.flags) ? t.flags : [];
+        const lag = isNum(t.lag_bdays) ? t.lag_bdays : 0;
+        const hObj = (t.horizons && t.horizons[state.horizon]) || {};
+        const ret = isNum(hObj.ret) ? hObj.ret : null;
+        const rs = isNum(hObj.rs) ? hObj.rs : null;
+        const vol = isNum(hObj.vol_ratio) ? hObj.vol_ratio : null;
+        const missing = flags.includes("MISSING") || (ret === null && rs === null && vol === null);
+        return { ...t, flags, lag, ret, rs, vol, missing, signal: hObj.signal || "NONE" };
+      });
+
+      const bm = frame.benchmark || {};
+      const bmLag = isNum(bm.lag_bdays) ? bm.lag_bdays : 0;
+      const bmH = (bm.horizons && bm.horizons[state.horizon]) || {};
+      const bmRet = isNum(bmH.ret) ? bmH.ret : null;
+      const bmVol = isNum(bmH.vol_ratio) ? bmH.vol_ratio : null;
+
+      const staleCnt = enriched.filter(t => t.flags.includes("STALE")).length;
+      const missCnt = enriched.filter(t => t.missing).length;
+      const unavail = bmLag >= 2 || missCnt > 0 || enriched.some(t => t.lag >= 2);
+
+      document.getElementById("staleSummary").textContent = `STALE: ${staleCnt} / MISSING: ${missCnt}`;
+      document.getElementById("forecastBadge").textContent = unavail ? "UNAVAILABLE (NA)" : "READY";
+      document.getElementById("asOfLabel").textContent = `as_of: ${bm.as_of || ds.calendar_as_of || frame.date}`;
+
+      const fred = ds.fred_context || {};
+      document.getElementById("fredStrip").innerHTML =
+        `<span>FRED文脈(非加算):</span>` +
+        `<span>10Y <strong>${escapeHtml(fred.ust_10y ?? "—")}</strong></span>` +
+        `<span>VIX <strong>${escapeHtml(fred.vix ?? "—")}</strong></span>` +
+        `<span>HY <strong>${escapeHtml(fred.hy_spread_bps ?? "—")}</strong></span>` +
+        `<span>Regime <strong>${escapeHtml(fred.regime_label ?? "UNKNOWN")}</strong></span>`;
+
+      const deg = document.getElementById("degradeBanner");
+      deg.style.display = unavail ? "block" : "none";
+      deg.textContent = "縮退作動中: US欠損または lag_bdays >= 2 のため、予想は UNAVAILABLE (NA) に固定し JP単独の BUY/SELL へは昇格しません。";
+
+      const center = document.getElementById("centerLane");
+      center.style.background = bgForValue(bmRet, "ret", false);
+      center.innerHTML = `
+        <div class="center-top">
+          <span>${escapeHtml(bm.ticker || "SPY")} S&amp;P500連動(基準BM)</span>
+          <span class="badges"><span class="badge">ET</span><span class="badge">lag:${escapeHtml(bmLag)}</span></span>
+        </div>
+        <div class="center-sub">${escapeHtml(frame.date)} | ${escapeHtml(state.horizon)} 騰落 ${fmtPct(bmRet)} | 代金比(日次) ${fmtVol(bmVol)} | corr_spy ${fmtCorr(bm.corr_spy ?? 1.0)}</div>`;
+
+      ["topOuter", "topInner", "bottomInner", "bottomOuter"].forEach(band => {
+        const sec = document.querySelector(`.band[data-band="${band}"]`);
+        const isCol = !!state.collapsed[band];
+        sec.classList.toggle("collapsed", isCol);
+        sec.querySelector(".band-title").textContent = `${isCol ? "▲" : "▼"} ${band}（${BAND_META[band]}）`;
+
+        const rows = enriched.filter(t => t.band === band);
+        const corrs = rows.map(t => t.corr_spy).filter(isNum);
+        const corrRange = corrs.length ? `corr_spy ${Math.min(...corrs).toFixed(2)}~${Math.max(...corrs).toFixed(2)}` : "corr_spy —";
+        document.getElementById(`sub-${band}`).textContent = `${rows.length}銘柄・${corrRange}`;
+
+        document.getElementById(`grid-${band}`).innerHTML = rows.map(t => {
+          const matched = state.eventFilter === "ALL" || t.flags.includes(state.eventFilter);
+          const val = state.metric === "vol_ratio" ? t.vol : t[state.metric];
+          const sign = isNum(t.sign) ? t.sign : 1;
+          const mType = t.mapping_type || "DIRECT";
+
+          const cls = [
+            "tile",
+            t.missing ? "missing" : "",
+            unavail ? "na" : (isNum(t.rs) && t.rs >= 0.01 ? "buy" : (isNum(t.rs) && t.rs <= -0.01 ? "sell" : "")),
+            matched ? "" : "hidden-dim"
+          ].filter(Boolean).join(" ");
+
+          const invBadge = sign < 0 ? `<span class="badge">INV</span>` : "";
+          const flagBadges = t.flags.map(f => `<span class="badge warn">${escapeHtml(f)}</span>`).join("");
+          const disp = state.metric === "vol_ratio" ? fmtVol(val) : fmtPct(val);
+          const typeTag = mType === "DIRECT" ? "DIR" : mType === "PROXY" ? "PRX" : mType === "INVERSE" ? "INV" : "BM";
+
+          return `
+            <button type="button" class="${cls}" style="background:${bgForValue(val, state.metric, t.missing)}" data-jp="${escapeHtml(t.jp)}">
+              <div class="tile-row1">
+                <span class="tile-title">${escapeHtml(t.us)} ${escapeHtml(t.name)}</span>
+                <span class="badges"><span class="badge">${escapeHtml(typeTag)}</span>${invBadge}${flagBadges}</span>
+              </div>
+              <div class="tile-row2">
+                <span>${state.metric === "vol_ratio" ? "Vol" : "RS"} ${fmtPct(t.rs)}</span>
+                <span>${state.metric === "vol_ratio" ? disp : `Ret ${fmtPct(t.ret)}`}</span>
+              </div>
+              <div class="tile-row3">
+                <span>c ${escapeHtml(fmtCorr(t.corr_spy))}</span>
+                <span>→ ${escapeHtml(t.jp)} | ${fmtVol(t.vol)}</span>
+              </div>
+            </button>`;
+        }).join("");
+      });
+
+      document.querySelectorAll(".tile").forEach(btn => {
+        btn.addEventListener("click", () => openDetail(btn.dataset.jp));
+      });
+    }
+
+    function openDetail(jp) {
+      const t = state.tilesCache.find(x => x.jp === jp);
+      if (!t) return;
+      const hObj = (t.horizons && t.horizons[state.horizon]) || {};
+      document.getElementById("modalTitle").textContent = `${t.us} → ${t.jp}（${t.name}）`;
+      document.getElementById("modalBody").innerHTML = `
+        <dt>corr_spy (対SPY相関)</dt><dd>${escapeHtml(fmtCorr(t.corr_spy))} (${escapeHtml(t.corr_source || "-")})</dd>
+        <dt>mapping_type</dt><dd>${escapeHtml(t.mapping_type || "-")} (sign ${escapeHtml(t.sign ?? 1)}, weight ${escapeHtml(t.weight ?? "-")})</dd>
+        <dt>Ret / RS (${escapeHtml(state.horizon)})</dt><dd>${fmtPct(hObj.ret)} / ${fmtPct(hObj.rs)}</dd>
+        <dt>代金比(日次参照)</dt><dd>${fmtVol(hObj.vol_ratio)}</dd>
+        <dt>as_of / lag_bdays</dt><dd>${escapeHtml(t.as_of || "-")} / ${escapeHtml(t.lag_bdays ?? 0)}</dd>
+        <dt>flags / signal</dt><dd>${escapeHtml((t.flags || []).join(", ") || "NONE")} / ${escapeHtml(hObj.signal || "NONE")}</dd>`;
+      document.getElementById("detailModal").style.display = "block";
+    }
+
+    document.querySelectorAll("#horizonSeg button").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("#horizonSeg button").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); state.horizon = b.dataset.h; render();
+    }));
+    document.querySelectorAll("#metricSeg button").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("#metricSeg button").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); state.metric = b.dataset.m; render();
+    }));
+    document.getElementById("btnReload").addEventListener("click", loadAll);
+    document.getElementById("paletteSelect").addEventListener("change", e => { document.body.dataset.palette = e.target.value; render(); });
+    document.getElementById("eventFilter").addEventListener("change", e => { state.eventFilter = e.target.value; render(); });
+    document.getElementById("timeSlider").addEventListener("input", e => { state.idx = Number(e.target.value); render(); });
+    document.getElementById("btnExpandAll").addEventListener("click", () => { Object.keys(state.collapsed).forEach(k => state.collapsed[k] = false); render(); });
+    document.getElementById("btnCollapseAll").addEventListener("click", () => { Object.keys(state.collapsed).forEach(k => state.collapsed[k] = true); render(); });
+    document.querySelectorAll(".band-hdr").forEach(h => h.addEventListener("click", () => {
+      const b = h.closest(".band").dataset.band; state.collapsed[b] = !state.collapsed[b]; render();
+    }));
+    document.getElementById("btnPlay").addEventListener("click", e => {
+      if (!state.dataset || !state.dataset.frames.length) return;
+      state.playing = !state.playing;
+      e.target.textContent = state.playing ? "停止" : "再生";
+      if (state.playing) {
+        state.timer = setInterval(() => { state.idx = (state.idx + 1) % state.dataset.frames.length; render(); }, 800);
+      } else {
+        clearInterval(state.timer);
+      }
+    });
+    document.getElementById("btnModalClose").addEventListener("click", () => { document.getElementById("detailModal").style.display = "none"; });
+    document.getElementById("detailModal").addEventListener("click", e => { if (e.target.id === "detailModal") e.currentTarget.style.display = "none"; });
+
+    loadAll();
+  </script>
+</body>
+</html>
