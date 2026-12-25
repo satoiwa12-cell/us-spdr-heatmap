@@ -46,31 +46,10 @@ jobs:
 
       - name: Verify config and dataset contract
         run: |
-          PYTHONPATH=. python - <<'EOF'
-          import json
-          from pathlib import Path
-          from scripts.validators import validate_config_and_dataset
-
-          cfg_path = Path("config/pair_mapping_v1.json")
-          data_path = Path("data/spdr_dataset_v1.json")
-          if not cfg_path.exists():
-              raise SystemExit("Missing config/pair_mapping_v1.json")
-          if not data_path.exists():
-              raise SystemExit("Missing data/spdr_dataset_v1.json")
-
-          cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-          ds = json.loads(data_path.read_text(encoding="utf-8"))
-          forbidden = Path("data/heatmap_dataset_v1.json").exists()
-
-          errors = validate_config_and_dataset(
-              cfg,
-              ds,
-              forbidden_domestic_path_exists=forbidden,
-          )
-          if errors:
-              raise SystemExit("Contract validation failed:\n- " + "\n- ".join(errors))
-          print("OK: pair_mapping_v1.json and spdr_dataset_v1.json contract verified.")
-          EOF
+          test -f config/pair_mapping_v1.json
+          test -f data/spdr_dataset_v1.json
+          test ! -f data/heatmap_dataset_v1.json
+          PYTHONPATH=. python -m scripts.validators
 
       - name: Run SPDR dataset builder (when script exists)
         run: |
@@ -89,23 +68,9 @@ jobs:
           ARCHIVE_SNAPSHOT: ${{ inputs.archive_snapshot || 'true' }}
         run: |
           if [ "$ARCHIVE_SNAPSHOT" = "true" ]; then
-            python - <<'EOF'
-            import json
-            from pathlib import Path
-
-            ds_path = Path("data/spdr_dataset_v1.json")
-            ds = json.loads(ds_path.read_text(encoding="utf-8"))
-            frames = ds.get("frames") or []
-            if not frames:
-                raise SystemExit("No frames to archive")
-
-            latest_date = str(frames[-1]["date"])
-            archive_dir = Path("data/archive/spdr")
-            archive_dir.mkdir(parents=True, exist_ok=True)
-            out = archive_dir / f"{latest_date}.json"
-            out.write_text(json.dumps(ds, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            print(f"Archived snapshot: {out}")
-            EOF
+            python scripts/archive_snapshot.py \
+              --input data/spdr_dataset_v1.json \
+              --archive-dir data/archive/spdr
           fi
 
       - name: Run unit tests (if present)
