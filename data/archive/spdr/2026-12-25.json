@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-25T13:27:18Z",
+  "generated_at": "2026-12-25T13:36:44Z",
   "calendar_as_of": "2026-12-25",
   "timezone": "America/New_York",
   "benchmark_ticker": "SPY",
@@ -891,8 +891,8 @@
           "corr_source": "hint_seed",
           "horizons": {
             "1D": {
-              "ret": 0.004,
-              "rs": 0.0,
+              "ret": -0.004,
+              "rs": -0.008,
               "vol_ratio": 1.03,
               "signal": "NONE"
             },
