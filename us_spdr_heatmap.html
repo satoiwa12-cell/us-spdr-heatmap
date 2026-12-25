@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>US SPDR Heatmap - Seekbar Prototype</title>
+  <title>US SPDR Sector Heatmap</title>
   <style>
     :root {
-      --bg: #0f141a;
-      --panel: #171f28;
-      --card: #1e2936;
+      --bg: #0c1117;
+      --panel: #141c24;
+      --card: #1b2530;
       --text: #e6edf3;
-      --muted: #9aa7b6;
-      --border: #2c3a4b;
+      --muted: #93a2b4;
+      --border: #283646;
       --accent: #3b82f6;
-      --pos: #16a34a;
-      --neg: #dc2626;
-      --flat: #475569;
+      --pos-bg: rgba(22, 163, 74, 0.24);
+      --pos-bd: rgba(34, 197, 94, 0.45);
+      --neg-bg: rgba(220, 38, 38, 0.24);
+      --neg-bd: rgba(248, 113, 113, 0.45);
+      --flat-bg: rgba(100, 116, 139, 0.2);
     }
 
     * { box-sizing: border-box; }
@@ -25,98 +27,130 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 12px;
+      padding: 8px;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .app {
-      max-width: 960px;
+      max-width: 1080px;
       margin: 0 auto;
       display: grid;
-      gap: 12px;
+      gap: 8px;
     }
 
     .panel {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
+      padding: 10px;
     }
 
-    .header-row {
+    .top-bar {
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
-      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .title-wrap {
+      min-width: 0;
+      flex: 1 1 200px;
     }
 
     .title {
-      font-size: 16px;
-      font-weight: 700;
       margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
     }
 
     .meta {
-      font-size: 12px;
+      margin-top: 2px;
+      font-size: 11px;
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .fred-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 14px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .fred-bar strong { color: var(--text); }
-
-    .seek-panel {
-      display: grid;
-      gap: 10px;
-    }
-
-    .seek-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .date-readout {
-      font-size: 15px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .controls {
+    .actions {
       display: flex;
       gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
     button, label.file-btn {
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 13px;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+      line-height: 1.2;
       cursor: pointer;
-      min-height: 38px;
+      white-space: nowrap;
     }
 
     button:hover, label.file-btn:hover { border-color: var(--accent); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .fred-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fred-strip strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .seek-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .date-line {
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-btns {
+      display: flex;
+      gap: 4px;
+    }
+
+    .step-btns button {
+      padding: 5px 8px;
+      font-size: 11px;
+    }
 
     input[type="range"] {
       width: 100%;
-      height: 32px;
+      height: 28px;
+      margin: 4px 0 2px;
       accent-color: var(--accent);
       touch-action: pan-y;
       cursor: pointer;
@@ -125,50 +159,78 @@
     .ticks {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
+      align-items: center;
+      font-size: 10px;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+      }
     }
 
     .tile {
       border-radius: 8px;
-      padding: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: var(--flat);
+      padding: 7px 8px;
+      border: 1px solid var(--border);
+      background: var(--flat-bg);
       display: grid;
-      gap: 4px;
+      gap: 2px;
+      min-width: 0;
     }
 
-    .tile.pos { background: rgba(22, 163, 74, 0.28); }
-    .tile.neg { background: rgba(220, 38, 38, 0.28); }
+    .tile.pos {
+      background: var(--pos-bg);
+      border-color: var(--pos-bd);
+    }
 
-    .tile-top {
+    .tile.neg {
+      background: var(--neg-bg);
+      border-color: var(--neg-bd);
+    }
+
+    .tile-head {
       display: flex;
       justify-content: space-between;
+      align-items: baseline;
+      gap: 4px;
+      font-size: 11px;
       font-weight: 700;
-      font-size: 13px;
     }
 
-    .tile-sub {
-      font-size: 11px;
+    .tile-us {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tile-jp {
+      font-size: 10px;
       color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
     }
 
     .tile-ret {
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 700;
+      line-height: 1.2;
       font-variant-numeric: tabular-nums;
     }
 
-    .status {
-      font-size: 12px;
+    .tile-foot {
+      font-size: 10px;
       color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
 
     input[type="file"] { display: none; }
@@ -177,127 +239,88 @@
 <body>
   <div class="app">
     <section class="panel">
-      <div class="header-row">
-        <div>
+      <div class="top-bar">
+        <div class="title-wrap">
           <h1 class="title">US SPDR Sector Heatmap</h1>
-          <div class="meta" id="datasetMeta">データ未読込（デモ表示中）</div>
+          <div class="meta" id="metaLine">読込中...</div>
         </div>
-        <div class="controls">
-          <button type="button" id="reloadBtn">data/spdr_dataset_v1.json 読込</button>
-          <label class="file-btn" for="jsonFileInput">JSON選択</label>
-          <input type="file" id="jsonFileInput" accept="application/json" />
+        <div class="actions">
+          <button type="button" id="reloadBtn">再読込</button>
+          <label class="file-btn" for="fileInput">JSON</label>
+          <input type="file" id="fileInput" accept="application/json" multiple />
         </div>
       </div>
-      <div class="fred-bar" id="fredBar">
-        <span>FRED as_of: <strong>—</strong></span>
-        <span>10Y: <strong>—</strong></span>
-        <span>VIX: <strong>—</strong></span>
-        <span>HY: <strong>—</strong></span>
-        <span>Regime: <strong>UNKNOWN</strong></span>
+      <div class="fred-strip" id="fredStrip">
+        <span>FRED <strong>—</strong></span>
+        <span>10Y <strong>—</strong></span>
+        <span>VIX <strong>—</strong></span>
+        <span>HY <strong>—</strong></span>
+        <span class="badge">UNKNOWN</span>
       </div>
     </section>
 
-    <section class="panel seek-panel">
-      <div class="seek-top">
-        <div class="date-readout" id="dateReadout">—</div>
-        <div class="controls">
-          <button type="button" id="prevBtn">◀ 前日</button>
-          <button type="button" id="playBtn">▶ 再生</button>
-          <button type="button" id="nextBtn">翌日 ▶</button>
+    <section class="panel">
+      <div class="seek-row">
+        <div class="date-line" id="dateLine">—</div>
+        <div class="step-btns">
+          <button type="button" id="prevBtn">◀</button>
+          <button type="button" id="playBtn">▶</button>
+          <button type="button" id="nextBtn">▶</button>
           <button type="button" id="latestBtn">最新</button>
         </div>
       </div>
       <input
         type="range"
-        id="seekSlider"
+        id="slider"
         min="0"
         max="0"
         value="0"
         step="1"
-        aria-label="フレーム日付シークバー"
-        aria-valuetext="—"
+        aria-label="日付シークバー"
       />
       <div class="ticks">
-        <span id="minDateTick">—</span>
-        <span id="indexTick">0 / 0</span>
-        <span id="maxDateTick">—</span>
+        <span id="minTick">—</span>
+        <span id="countTick">0 / 0</span>
+        <span id="maxTick">—</span>
       </div>
-      <div class="status" id="statusText">待機中</div>
     </section>
 
     <section class="panel">
-      <div class="grid" id="tileGrid"></div>
+      <div class="grid" id="grid"></div>
     </section>
   </div>
 
   <script>
-    const FALLBACK_DATASET = {
-      schema_version: "1.0.0",
-      calendar_as_of: "2026-12-25",
-      contracts: { fred_scoring: "excluded_context_only" },
-      fred_context: {
-        as_of: "2026-12-23",
-        ust_10y: 5.02,
-        vix: 15.68,
-        hy_spread_bps: 355.0,
-        regime_label: "NEUTRAL",
-      },
-      frames: [
-        {
-          date: "2026-12-24",
-          is_visional: false,
-          benchmark: { ticker: "SPY", horizons: { "1D": { ret: -0.002 } } },
-          tiles: [
-            { jp: "情報通信", us: "XLK", horizons: { "1D": { ret: 0.006 } } },
-            { jp: "金融", us: "XLF", horizons: { "1D": { ret: -0.004 } } },
-            { jp: "エネルギー", us: "XLE", horizons: { "1D": { ret: 0.001 } } },
-          ],
-        },
-        {
-          date: "2026-12-25",
-          is_visional: false,
-          benchmark: { ticker: "SPY", horizons: { "1D": { ret: 0.004 } } },
-          tiles: [
-            { jp: "情報通信", us: "XLK", horizons: { "1D": { ret: 0.011 } } },
-            { jp: "金融", us: "XLF", horizons: { "1D": { ret: 0.003 } } },
-            { jp: "エネルギー", us: "XLE", horizons: { "1D": { ret: -0.005 } } },
-          ],
-        },
-      ],
-    };
-
     const els = {
-      datasetMeta: document.getElementById("datasetMeta"),
-      fredBar: document.getElementById("fredBar"),
-      dateReadout: document.getElementById("dateReadout"),
-      seekSlider: document.getElementById("seekSlider"),
-      minDateTick: document.getElementById("minDateTick"),
-      maxDateTick: document.getElementById("maxDateTick"),
-      indexTick: document.getElementById("indexTick"),
-      statusText: document.getElementById("statusText"),
-      tileGrid: document.getElementById("tileGrid"),
+      metaLine: document.getElementById("metaLine"),
+      fredStrip: document.getElementById("fredStrip"),
+      dateLine: document.getElementById("dateLine"),
+      slider: document.getElementById("slider"),
+      minTick: document.getElementById("minTick"),
+      maxTick: document.getElementById("maxTick"),
+      countTick: document.getElementById("countTick"),
+      grid: document.getElementById("grid"),
       prevBtn: document.getElementById("prevBtn"),
       nextBtn: document.getElementById("nextBtn"),
       playBtn: document.getElementById("playBtn"),
       latestBtn: document.getElementById("latestBtn"),
       reloadBtn: document.getElementById("reloadBtn"),
-      jsonFileInput: document.getElementById("jsonFileInput"),
+      fileInput: document.getElementById("fileInput"),
     };
 
     const state = {
-      dataset: null,
       frames: [],
       index: 0,
       rafId: null,
-      playTimer: null,
+      timer: null,
     };
 
-    function stopPlayback() {
-      if (state.playTimer !== null) {
-        clearInterval(state.playTimer);
-        state.playTimer = null;
+    function stopPlay() {
+      if (state.timer !== null) {
+        clearInterval(state.timer);
+        state.timer = null;
       }
-      els.playBtn.textContent = "▶ 再生";
+      els.playBtn.textContent = "▶";
     }
 
     function fmtPct(v) {
@@ -306,70 +329,69 @@
       return `${v >= 0 ? "+" : ""}${pct}%`;
     }
 
-    function renderFredContext(ctx) {
+    function renderFred(ctx) {
       const c = ctx && typeof ctx === "object" ? ctx : {};
       const asOf = c.as_of ?? "—";
       const ust = typeof c.ust_10y === "number" ? `${c.ust_10y.toFixed(2)}%` : "—";
       const vix = typeof c.vix === "number" ? c.vix.toFixed(2) : "—";
-      const hy = typeof c.hy_spread_bps === "number" ? `${c.hy_spread_bps.toFixed(0)}bps` : "—";
+      const hy = typeof c.hy_spread_bps === "number" ? `${Math.round(c.hy_spread_bps)}bps` : "—";
       const regime = c.regime_label ?? "UNKNOWN";
-      els.fredBar.innerHTML =
-        `<span>FRED as_of: <strong>${asOf}</strong></span>` +
-        `<span>10Y: <strong>${ust}</strong></span>` +
-        `<span>VIX: <strong>${vix}</strong></span>` +
-        `<span>HY: <strong>${hy}</strong></span>` +
-        `<span>Regime: <strong>${regime}</strong></span>`;
+      els.fredStrip.innerHTML =
+        `<span>FRED <strong>${asOf}</strong></span>` +
+        `<span>10Y <strong>${ust}</strong></span>` +
+        `<span>VIX <strong>${vix}</strong></span>` +
+        `<span>HY <strong>${hy}</strong></span>` +
+        `<span class="badge">${regime}</span>`;
     }
 
     function renderFrame(idx) {
-      const frames = state.frames;
-      if (!frames.length) {
-        els.dateReadout.textContent = "データなし";
-        els.tileGrid.innerHTML = "";
+      const frame = state.frames[idx];
+      if (!frame) {
+        els.dateLine.textContent = "データなし";
+        els.grid.innerHTML = "";
         return;
       }
-      const frame = frames[idx] || {};
       const dateStr = frame.date || "N/A";
-      const bench = frame.benchmark || {};
-      const benchRet = bench?.horizons?.["1D"]?.ret;
-      const flags = Array.isArray(bench.flags) ? bench.flags : [];
+      const spyRet = frame.benchmark?.horizons?.["1D"]?.ret;
 
-      els.seekSlider.value = String(idx);
-      els.seekSlider.setAttribute("aria-valuetext", dateStr);
-      els.dateReadout.textContent = `${dateStr}  (SPY 1D: ${fmtPct(benchRet)})`;
-      els.indexTick.textContent = `${idx + 1} / ${frames.length}`;
+      els.slider.value = String(idx);
+      els.slider.setAttribute("aria-valuetext", dateStr);
+      els.dateLine.textContent = `${dateStr} · SPY ${fmtPct(spyRet)}`;
+      els.countTick.textContent = `${idx + 1} / ${state.frames.length}`;
       els.prevBtn.disabled = idx <= 0;
-      els.nextBtn.disabled = idx >= frames.length - 1;
-      els.statusText.textContent = flags.length ? `Flags: ${flags.join(", ")}` : "表示中（非加算FRED文脈分離）";
+      els.nextBtn.disabled = idx >= state.frames.length - 1;
 
       const tiles = Array.isArray(frame.tiles) ? frame.tiles : [];
-      els.tileGrid.innerHTML = tiles.map((tile) => {
-        const ret = tile?.horizons?.["1D"]?.ret;
+      els.grid.innerHTML = tiles.map((t) => {
+        const ret = t?.horizons?.["1D"]?.ret;
         const cls = typeof ret === "number" && Number.isFinite(ret)
           ? (ret > 0 ? "pos" : ret < 0 ? "neg" : "")
           : "";
-        const us = tile?.us || "—";
-        const jp = tile?.jp || "";
-        const lag = typeof tile?.lag_bdays === "number" ? `lag ${tile.lag_bdays}d` : "";
+        const us = t?.us || "—";
+        const jp = t?.jp || "";
+        const lag = typeof t?.lag_bdays === "number" ? `lag ${t.lag_bdays}d` : "";
         return `
           <div class="tile ${cls}">
-            <div class="tile-top"><span>${us}</span><span>${jp}</span></div>
+            <div class="tile-head">
+              <span class="tile-us">${us}</span>
+              <span class="tile-jp">${jp}</span>
+            </div>
             <div class="tile-ret">${fmtPct(ret)}</div>
-            <div class="tile-sub">${lag}</div>
+            <div class="tile-foot">${lag}</div>
           </div>
         `;
       }).join("");
     }
 
-    function setIndex(rawIdx, { immediate = false } = {}) {
+    function setIndex(raw, { immediate = false } = {}) {
       const maxIdx = Math.max(0, state.frames.length - 1);
-      const clamped = Math.max(0, Math.min(maxIdx, Number.isFinite(Number(rawIdx)) ? Number(rawIdx) : 0));
+      const clamped = Math.max(0, Math.min(maxIdx, Number.isFinite(Number(raw)) ? Number(raw) : 0));
       state.index = clamped;
-      els.seekSlider.value = String(clamped);
+      els.slider.value = String(clamped);
 
-      const frameDate = state.frames[clamped]?.date || "N/A";
-      els.dateReadout.textContent = frameDate;
-      els.seekSlider.setAttribute("aria-valuetext", frameDate);
+      const d = state.frames[clamped]?.date || "N/A";
+      els.dateLine.textContent = d;
+      els.slider.setAttribute("aria-valuetext", d);
 
       if (immediate) {
         if (state.rafId !== null) {
@@ -388,109 +410,99 @@
       }
     }
 
-    function loadDataset(dataset, sourceLabel) {
-      stopPlayback();
-      state.dataset = dataset;
-      state.frames = Array.isArray(dataset?.frames) ? dataset.frames : [];
+    function applyDatasets(datasets, sourceLabel) {
+      stopPlay();
+      const list = Array.isArray(datasets) ? datasets : [datasets];
+      const byDate = new Map();
+      let latestCtx = null;
+      let calendarAsOf = "—";
+      let contract = "unknown";
+
+      for (const ds of list) {
+        if (!ds || typeof ds !== "object") continue;
+        calendarAsOf = ds.calendar_as_of || calendarAsOf;
+        contract = ds.contracts?.fred_scoring || contract;
+        if (ds.fred_context) latestCtx = ds.fred_context;
+        for (const f of Array.isArray(ds.frames) ? ds.frames : []) {
+          if (f?.date) byDate.set(f.date, f);
+        }
+      }
+
+      state.frames = Array.from(byDate.entries())
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([, f]) => f);
 
       const maxIdx = Math.max(0, state.frames.length - 1);
-      els.seekSlider.min = "0";
-      els.seekSlider.max = String(maxIdx);
-      els.seekSlider.step = "1";
+      els.slider.min = "0";
+      els.slider.max = String(maxIdx);
+      els.slider.step = "1";
+      els.minTick.textContent = state.frames[0]?.date || "—";
+      els.maxTick.textContent = state.frames[maxIdx]?.date || "—";
+      els.metaLine.textContent = `${sourceLabel} · as_of ${calendarAsOf} · ${contract}`;
 
-      els.minDateTick.textContent = state.frames[0]?.date || "—";
-      els.maxDateTick.textContent = state.frames[maxIdx]?.date || "—";
-
-      const contract = dataset?.contracts?.fred_scoring || "unknown";
-      els.datasetMeta.textContent =
-        `${sourceLabel} | calendar_as_of: ${dataset?.calendar_as_of || "—"} | contract: ${contract}`;
-
-      renderFredContext(dataset?.fred_context);
+      renderFred(latestCtx);
       setIndex(maxIdx, { immediate: true });
     }
 
-    async function fetchRepositoryDataset() {
+    async function loadFromRepo() {
       try {
         const res = await fetch("./data/spdr_dataset_v1.json", { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        loadDataset(json, "data/spdr_dataset_v1.json");
+        const base = await res.json();
+
+        const extra = [];
+        const dates = Array.isArray(base.archive_dates) ? base.archive_dates : [];
+        for (const d of dates.slice(-30)) {
+          try {
+            const r = await fetch(`./data/archive/spdr/${d}.json`, { cache: "no-store" });
+            if (r.ok) extra.push(await r.json());
+          } catch (_) {}
+        }
+        applyDatasets([...extra, base], "spdr_dataset_v1.json");
       } catch (err) {
-        loadDataset(FALLBACK_DATASET, `フォールバック (${err.message})`);
+        els.metaLine.textContent = `読込失敗: ${err.message}`;
       }
     }
 
-    els.seekSlider.addEventListener("input", (e) => {
-      stopPlayback();
+    els.slider.addEventListener("input", (e) => {
+      stopPlay();
       setIndex(e.target.value, { immediate: false });
     });
-
-    els.seekSlider.addEventListener("change", (e) => {
-      setIndex(e.target.value, { immediate: true });
-    });
-
-    els.prevBtn.addEventListener("click", () => {
-      stopPlayback();
-      setIndex(state.index - 1, { immediate: true });
-    });
-
-    els.nextBtn.addEventListener("click", () => {
-      stopPlayback();
-      setIndex(state.index + 1, { immediate: true });
-    });
-
-    els.latestBtn.addEventListener("click", () => {
-      stopPlayback();
-      setIndex(state.frames.length - 1, { immediate: true });
-    });
+    els.slider.addEventListener("change", (e) => setIndex(e.target.value, { immediate: true }));
+    els.prevBtn.addEventListener("click", () => { stopPlay(); setIndex(state.index - 1, { immediate: true }); });
+    els.nextBtn.addEventListener("click", () => { stopPlay(); setIndex(state.index + 1, { immediate: true }); });
+    els.latestBtn.addEventListener("click", () => { stopPlay(); setIndex(state.frames.length - 1, { immediate: true }); });
 
     els.playBtn.addEventListener("click", () => {
-      if (state.playTimer !== null) {
-        stopPlayback();
-        return;
-      }
+      if (state.timer !== null) { stopPlay(); return; }
       if (state.frames.length <= 1) return;
-      if (state.index >= state.frames.length - 1) {
-        setIndex(0, { immediate: true });
-      }
-      els.playBtn.textContent = "❚❚ 一時停止";
-      state.playTimer = setInterval(() => {
-        if (state.index >= state.frames.length - 1) {
-          stopPlayback();
-          return;
-        }
+      if (state.index >= state.frames.length - 1) setIndex(0, { immediate: true });
+      els.playBtn.textContent = "❚❚";
+      state.timer = setInterval(() => {
+        if (state.index >= state.frames.length - 1) { stopPlay(); return; }
         setIndex(state.index + 1, { immediate: true });
       }, 900);
     });
 
-    els.reloadBtn.addEventListener("click", fetchRepositoryDataset);
+    els.reloadBtn.addEventListener("click", loadFromRepo);
 
-    els.jsonFileInput.addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const text = await file.text();
-        const json = JSON.parse(text);
-        loadDataset(json, file.name);
-      } catch (err) {
-        els.statusText.textContent = `JSON読込エラー: ${err.message}`;
-      } finally {
-        e.target.value = "";
+    els.fileInput.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const parsed = [];
+      for (const f of files) {
+        try { parsed.push(JSON.parse(await f.text())); } catch (_) {}
       }
+      if (parsed.length) applyDatasets(parsed, files.map((f) => f.name).join(", "));
+      e.target.value = "";
     });
 
     window.addEventListener("keydown", (e) => {
-      if (e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
-      if (e.key === "ArrowLeft") {
-        stopPlayback();
-        setIndex(state.index - 1, { immediate: true });
-      } else if (e.key === "ArrowRight") {
-        stopPlayback();
-        setIndex(state.index + 1, { immediate: true });
-      }
+      if (e.key === "ArrowLeft") { stopPlay(); setIndex(state.index - 1, { immediate: true }); }
+      else if (e.key === "ArrowRight") { stopPlay(); setIndex(state.index + 1, { immediate: true }); }
     });
 
-    fetchRepositoryDataset();
+    loadFromRepo();
   </script>
 </body>
 </html>
