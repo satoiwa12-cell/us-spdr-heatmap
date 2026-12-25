@@ -252,8 +252,13 @@ def fetch_fred_context_live(
     vix = vix_val if vix_val is not None else base.get("vix")
     hy_spread_bps = hy_bps if hy_bps is not None else base.get("hy_spread_bps")
 
-    dates = [d for d in (ust_date, vix_date, hy_date, base.get("as_of")) if isinstance(d, str) and d]
-    as_of = max(dates) if dates else None
+    live_dates = [d for d in (ust_date, vix_date, hy_date) if isinstance(d, str) and d]
+    if live_dates:
+        as_of = max(live_dates)
+    elif ust_10y is not None and vix is not None and hy_spread_bps is not None:
+        as_of = base.get("as_of") if isinstance(base.get("as_of"), str) else None
+    else:
+        as_of = None
 
     regime_label = _derive_regime_label(
         ust_10y if isinstance(ust_10y, (int, float)) else None,
@@ -272,4 +277,3 @@ def fetch_fred_context_live(
         "hy_spread_bps": hy_spread_bps,
         "regime_label": regime_label,
     }
-
