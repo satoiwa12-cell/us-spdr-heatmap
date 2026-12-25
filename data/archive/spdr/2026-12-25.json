@@ -1,0 +1,963 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-25T12:56:03Z",
+  "calendar_as_of": "2026-12-25",
+  "timezone": "America/New_York",
+  "benchmark_ticker": "SPY",
+  "contracts": {
+    "lag_rule": "US[t] -> JP[t+1]",
+    "vol_ratio": "daily_reference",
+    "corr_definition": "corr_spy",
+    "fred_scoring": "excluded_context_only"
+  },
+  "fred_context": {
+    "as_of": "2026-12-24",
+    "ust_10y": null,
+    "vix": null,
+    "hy_spread_bps": null,
+    "regime_label": "UNKNOWN"
+  },
+  "frames": [
+    {
+      "date": "2026-12-25",
+      "is_provisional": false,
+      "benchmark": {
+        "ticker": "SPY",
+        "as_of": "2026-12-25",
+        "lag_bdays": 0,
+        "flags": [],
+        "corr_spy": 1.0,
+        "horizons": {
+          "1D": {
+            "ret": 0.004,
+            "rs": 0.0,
+            "vol_ratio": 1.05,
+            "signal": "NONE"
+          },
+          "3D": {
+            "ret": null,
+            "rs": null,
+            "vol_ratio": 1.05,
+            "signal": "NONE"
+          },
+          "5D": {
+            "ret": null,
+            "rs": null,
+            "vol_ratio": 1.05,
+            "signal": "NONE"
+          },
+          "20D": {
+            "ret": null,
+            "rs": null,
+            "vol_ratio": 1.05,
+            "signal": "NONE"
+          }
+        }
+      },
+      "tiles": [
+        {
+          "band": "topOuter",
+          "jp": "1623.T",
+          "name": "鉄鋼非鉄",
+          "us": "XME",
+          "mapping_type": "PROXY",
+          "sign": 1.0,
+          "weight": 0.7,
+          "th": 1.5,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.74,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": 0.006,
+              "rs": 0.002,
+              "vol_ratio": 1.12,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.014,
+              "rs": 0.003,
+              "vol_ratio": 1.12,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.022,
+              "rs": 0.004,
+              "vol_ratio": 1.12,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.041,
+              "rs": 0.005,
+              "vol_ratio": 1.12,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "topOuter",
+          "jp": "1620.T",
+          "name": "素材化学",
+          "us": "XLB",
+          "mapping_type": "DIRECT",
+          "sign": 1.0,
+          "weight": 1.0,
+          "th": 1.5,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.81,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": 0.008,
+              "rs": 0.004,
+              "vol_ratio": 1.22,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.016,
+              "rs": 0.005,
+              "vol_ratio": 1.22,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.026,
+              "rs": 0.008,
+              "vol_ratio": 1.22,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.048,
+              "rs": 0.012,
+              "vol_ratio": 1.22,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "topOuter",
+          "jp": "1619.T",
+          "name": "建設資材",
+          "us": "XHB",
+          "mapping_type": "PROXY",
+          "sign": 1.0,
+          "weight": 0.7,
+          "th": 1.5,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.68,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": 0.003,
+              "rs": -0.001,
+              "vol_ratio": 0.94,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.009,
+              "rs": -0.002,
+              "vol_ratio": 0.94,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.015,
+              "rs": -0.003,
+              "vol_ratio": 0.94,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.031,
+              "rs": -0.005,
+              "vol_ratio": 0.94,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "topOuter",
+          "jp": "1618.T",
+          "name": "エネルギー",
+          "us": "XLE",
+          "mapping_type": "DIRECT",
+          "sign": 1.0,
+          "weight": 1.0,
+          "th": 1.5,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.52,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": -0.005,
+              "rs": -0.009,
+              "vol_ratio": 1.18,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.002,
+              "rs": -0.013,
+              "vol_ratio": 1.18,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.004,
+              "rs": -0.014,
+              "vol_ratio": 1.18,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.019,
+              "rs": -0.017,
+              "vol_ratio": 1.18,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "topInner",
+          "jp": "1625.T",
+          "name": "電機精密",
+          "us": "XLK",
+          "mapping_type": "DIRECT",
+          "sign": 1.0,
+          "weight": 1.0,
+          "th": 1.2,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.92,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": 0.009,
+              "rs": 0.005,
+              "vol_ratio": 1.31,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.021,
+              "rs": 0.01,
+              "vol_ratio": 1.31,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.034,
+              "rs": 0.016,
+              "vol_ratio": 1.31,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.062,
+              "rs": 0.026,
+              "vol_ratio": 1.31,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "topInner",
+          "jp": "1629.T",
+          "name": "商社卸売",
+          "us": "JPN",
+          "mapping_type": "PROXY",
+          "sign": 1.0,
+          "weight": 0.6,
+          "th": 1.2,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.76,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": 0.004,
+              "rs": 0.0,
+              "vol_ratio": 0.85,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.011,
+              "rs": 0.0,
+              "vol_ratio": 0.85,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.019,
+              "rs": 0.001,
+              "vol_ratio": 0.85,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.037,
+              "rs": 0.001,
+              "vol_ratio": 0.85,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "topInner",
+          "jp": "1624.T",
+          "name": "機械",
+          "us": "XLI",
+          "mapping_type": "DIRECT",
+          "sign": 1.0,
+          "weight": 1.0,
+          "th": 1.5,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.88,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": 0.007,
+              "rs": 0.003,
+              "vol_ratio": 1.09,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.017,
+              "rs": 0.006,
+              "vol_ratio": 1.09,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.028,
+              "rs": 0.01,
+              "vol_ratio": 1.09,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.052,
+              "rs": 0.016,
+              "vol_ratio": 1.09,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "topInner",
+          "jp": "1622.T",
+          "name": "自動車",
+          "us": "CARZ",
+          "mapping_type": "PROXY",
+          "sign": 1.0,
+          "weight": 0.7,
+          "th": 1.5,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.73,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": 0.002,
+              "rs": -0.002,
+              "vol_ratio": 0.91,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.007,
+              "rs": -0.004,
+              "vol_ratio": 0.91,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.012,
+              "rs": -0.006,
+              "vol_ratio": 0.91,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.025,
+              "rs": -0.011,
+              "vol_ratio": 0.91,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "jp": "1615.T",
+          "name": "銀行",
+          "us": "KBE",
+          "mapping_type": "PROXY",
+          "sign": 1.0,
+          "weight": 0.7,
+          "th": 1.2,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.77,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": 0.005,
+              "rs": 0.001,
+              "vol_ratio": 1.02,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.012,
+              "rs": 0.001,
+              "vol_ratio": 1.02,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.02,
+              "rs": 0.002,
+              "vol_ratio": 1.02,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.04,
+              "rs": 0.004,
+              "vol_ratio": 1.02,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "jp": "1632.T",
+          "name": "金融除銀",
+          "us": "XLF",
+          "mapping_type": "DIRECT",
+          "sign": 1.0,
+          "weight": 1.0,
+          "th": 1.2,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.85,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": 0.006,
+              "rs": 0.002,
+              "vol_ratio": 1.08,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.015,
+              "rs": 0.004,
+              "vol_ratio": 1.08,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.024,
+              "rs": 0.006,
+              "vol_ratio": 1.08,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.045,
+              "rs": 0.009,
+              "vol_ratio": 1.08,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "jp": "1626.T",
+          "name": "情報通信",
+          "us": "XLC",
+          "mapping_type": "DIRECT",
+          "sign": 1.0,
+          "weight": 1.0,
+          "th": 1.2,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.79,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": 0.005,
+              "rs": 0.001,
+              "vol_ratio": 0.99,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.013,
+              "rs": 0.002,
+              "vol_ratio": 0.99,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.021,
+              "rs": 0.003,
+              "vol_ratio": 0.99,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.039,
+              "rs": 0.003,
+              "vol_ratio": 0.99,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "jp": "1617.T",
+          "name": "食品",
+          "us": "XLP",
+          "mapping_type": "DIRECT",
+          "sign": 1.0,
+          "weight": 1.0,
+          "th": 1.2,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.56,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": -0.002,
+              "rs": -0.006,
+              "vol_ratio": 0.88,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.001,
+              "rs": -0.01,
+              "vol_ratio": 0.88,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.005,
+              "rs": -0.013,
+              "vol_ratio": 0.88,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.012,
+              "rs": -0.024,
+              "vol_ratio": 0.88,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "jp": "1621.T",
+          "name": "医薬品",
+          "us": "XLV",
+          "mapping_type": "DIRECT",
+          "sign": 1.0,
+          "weight": 1.0,
+          "th": 1.2,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.59,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": 0.001,
+              "rs": -0.003,
+              "vol_ratio": 0.96,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.004,
+              "rs": -0.007,
+              "vol_ratio": 0.96,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.009,
+              "rs": -0.009,
+              "vol_ratio": 0.96,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.018,
+              "rs": -0.018,
+              "vol_ratio": 0.96,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "jp": "1630.T",
+          "name": "小売",
+          "us": "XRT",
+          "mapping_type": "PROXY",
+          "sign": 1.0,
+          "weight": 0.7,
+          "th": 1.5,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.72,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": 0.003,
+              "rs": -0.001,
+              "vol_ratio": 1.04,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.008,
+              "rs": -0.003,
+              "vol_ratio": 1.04,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.014,
+              "rs": -0.004,
+              "vol_ratio": 1.04,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.029,
+              "rs": -0.007,
+              "vol_ratio": 1.04,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "jp": "1628.T",
+          "name": "運輸物流",
+          "us": "XLI",
+          "mapping_type": "DIRECT",
+          "sign": 1.0,
+          "weight": 1.0,
+          "th": 1.5,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.88,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": 0.007,
+              "rs": 0.003,
+              "vol_ratio": 1.09,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.017,
+              "rs": 0.006,
+              "vol_ratio": 1.09,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.028,
+              "rs": 0.01,
+              "vol_ratio": 1.09,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.052,
+              "rs": 0.016,
+              "vol_ratio": 1.09,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "jp": "1633.T",
+          "name": "不動産",
+          "us": "XLRE",
+          "mapping_type": "DIRECT",
+          "sign": 1.0,
+          "weight": 1.0,
+          "th": 1.5,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.62,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": -0.004,
+              "rs": -0.008,
+              "vol_ratio": 0.86,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.001,
+              "rs": -0.012,
+              "vol_ratio": 0.86,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.003,
+              "rs": -0.015,
+              "vol_ratio": 0.86,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.01,
+              "rs": -0.026,
+              "vol_ratio": 0.86,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "jp": "1627.T",
+          "name": "電力ガス",
+          "us": "XLU",
+          "mapping_type": "DIRECT",
+          "sign": 1.0,
+          "weight": 1.0,
+          "th": 1.5,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.38,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": -0.006,
+              "rs": -0.01,
+              "vol_ratio": 0.92,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.005,
+              "rs": -0.016,
+              "vol_ratio": 0.92,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.002,
+              "rs": -0.02,
+              "vol_ratio": 0.92,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.006,
+              "rs": -0.03,
+              "vol_ratio": 0.92,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "jp": "1489.T",
+          "name": "高配当50",
+          "us": "XLF",
+          "mapping_type": "PROXY",
+          "sign": 1.0,
+          "weight": 0.6,
+          "th": 1.2,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.85,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": 0.006,
+              "rs": 0.002,
+              "vol_ratio": 1.08,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.015,
+              "rs": 0.004,
+              "vol_ratio": 1.08,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.024,
+              "rs": 0.006,
+              "vol_ratio": 1.08,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.045,
+              "rs": 0.009,
+              "vol_ratio": 1.08,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "jp": "200A.T",
+          "name": "日経半導",
+          "us": "SMH",
+          "mapping_type": "PROXY",
+          "sign": 1.0,
+          "weight": 0.8,
+          "th": 1.2,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.83,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": 0.012,
+              "rs": 0.008,
+              "vol_ratio": 1.48,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.027,
+              "rs": 0.016,
+              "vol_ratio": 1.48,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.043,
+              "rs": 0.025,
+              "vol_ratio": 1.48,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.079,
+              "rs": 0.043,
+              "vol_ratio": 1.48,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "jp": "1540.T",
+          "name": "純金信託",
+          "us": "GLD",
+          "mapping_type": "DIRECT",
+          "sign": 1.0,
+          "weight": 1.0,
+          "th": 1.2,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": -0.12,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": 0.007,
+              "rs": 0.003,
+              "vol_ratio": 1.15,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.015,
+              "rs": 0.004,
+              "vol_ratio": 1.15,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.023,
+              "rs": 0.005,
+              "vol_ratio": 1.15,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.044,
+              "rs": 0.008,
+              "vol_ratio": 1.15,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "jp": "1357.T",
+          "name": "日経Wインバース",
+          "us": "SH",
+          "mapping_type": "INVERSE",
+          "sign": -1.0,
+          "weight": 1.0,
+          "th": 1.2,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": -0.96,
+          "corr_source": "hint_seed",
+          "horizons": {
+            "1D": {
+              "ret": 0.004,
+              "rs": 0.0,
+              "vol_ratio": 1.03,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.011,
+              "rs": -0.022,
+              "vol_ratio": 1.03,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.018,
+              "rs": -0.036,
+              "vol_ratio": 1.03,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.035,
+              "rs": -0.071,
+              "vol_ratio": 1.03,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "jp": "1321.T",
+          "name": "N225参考",
+          "us": "SPY",
+          "mapping_type": "BENCHMARK",
+          "sign": 1.0,
+          "weight": 0.5,
+          "th": 1.2,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 1.0,
+          "corr_source": "seed_benchmark",
+          "horizons": {
+            "1D": {
+              "ret": 0.004,
+              "rs": 0.0,
+              "vol_ratio": 1.05,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.011,
+              "rs": 0.0,
+              "vol_ratio": 1.05,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.018,
+              "rs": 0.0,
+              "vol_ratio": 1.05,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.036,
+              "rs": 0.0,
+              "vol_ratio": 1.05,
+              "signal": "NONE"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-25T22:15:00Z",
+  "generated_at": "2026-12-25T12:56:03Z",
   "calendar_as_of": "2026-12-25",
   "timezone": "America/New_York",
   "benchmark_ticker": "SPY",
@@ -28,10 +28,30 @@
         "flags": [],
         "corr_spy": 1.0,
         "horizons": {
-          "1D": { "ret": 0.004, "rs": 0.0, "vol_ratio": 1.05, "signal": "NONE" },
-          "3D": { "ret": 0.011, "rs": 0.0, "vol_ratio": 1.05, "signal": "NONE" },
-          "5D": { "ret": 0.018, "rs": 0.0, "vol_ratio": 1.05, "signal": "NONE" },
-          "20D": { "ret": 0.036, "rs": 0.0, "vol_ratio": 1.05, "signal": "NONE" }
+          "1D": {
+            "ret": 0.004,
+            "rs": 0.0,
+            "vol_ratio": 1.05,
+            "signal": "NONE"
+          },
+          "3D": {
+            "ret": null,
+            "rs": null,
+            "vol_ratio": 1.05,
+            "signal": "NONE"
+          },
+          "5D": {
+            "ret": null,
+            "rs": null,
+            "vol_ratio": 1.05,
+            "signal": "NONE"
+          },
+          "20D": {
+            "ret": null,
+            "rs": null,
+            "vol_ratio": 1.05,
+            "signal": "NONE"
+          }
         }
       },
       "tiles": [
@@ -50,10 +70,30 @@
           "corr_spy": 0.74,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": 0.006, "rs": 0.002, "vol_ratio": 1.12, "signal": "NONE" },
-            "3D": { "ret": 0.014, "rs": 0.003, "vol_ratio": 1.12, "signal": "NONE" },
-            "5D": { "ret": 0.022, "rs": 0.004, "vol_ratio": 1.12, "signal": "NONE" },
-            "20D": { "ret": 0.041, "rs": 0.005, "vol_ratio": 1.12, "signal": "NONE" }
+            "1D": {
+              "ret": 0.006,
+              "rs": 0.002,
+              "vol_ratio": 1.12,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.014,
+              "rs": 0.003,
+              "vol_ratio": 1.12,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.022,
+              "rs": 0.004,
+              "vol_ratio": 1.12,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.041,
+              "rs": 0.005,
+              "vol_ratio": 1.12,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -71,10 +111,30 @@
           "corr_spy": 0.81,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": 0.008, "rs": 0.004, "vol_ratio": 1.22, "signal": "NONE" },
-            "3D": { "ret": 0.016, "rs": 0.005, "vol_ratio": 1.22, "signal": "NONE" },
-            "5D": { "ret": 0.026, "rs": 0.008, "vol_ratio": 1.22, "signal": "NONE" },
-            "20D": { "ret": 0.048, "rs": 0.012, "vol_ratio": 1.22, "signal": "NONE" }
+            "1D": {
+              "ret": 0.008,
+              "rs": 0.004,
+              "vol_ratio": 1.22,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.016,
+              "rs": 0.005,
+              "vol_ratio": 1.22,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.026,
+              "rs": 0.008,
+              "vol_ratio": 1.22,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.048,
+              "rs": 0.012,
+              "vol_ratio": 1.22,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -92,10 +152,30 @@
           "corr_spy": 0.68,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": 0.003, "rs": -0.001, "vol_ratio": 0.94, "signal": "NONE" },
-            "3D": { "ret": 0.009, "rs": -0.002, "vol_ratio": 0.94, "signal": "NONE" },
-            "5D": { "ret": 0.015, "rs": -0.003, "vol_ratio": 0.94, "signal": "NONE" },
-            "20D": { "ret": 0.031, "rs": -0.005, "vol_ratio": 0.94, "signal": "NONE" }
+            "1D": {
+              "ret": 0.003,
+              "rs": -0.001,
+              "vol_ratio": 0.94,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.009,
+              "rs": -0.002,
+              "vol_ratio": 0.94,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.015,
+              "rs": -0.003,
+              "vol_ratio": 0.94,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.031,
+              "rs": -0.005,
+              "vol_ratio": 0.94,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -113,10 +193,30 @@
           "corr_spy": 0.52,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": -0.005, "rs": -0.009, "vol_ratio": 1.18, "signal": "NONE" },
-            "3D": { "ret": -0.002, "rs": -0.013, "vol_ratio": 1.18, "signal": "NONE" },
-            "5D": { "ret": 0.004, "rs": -0.014, "vol_ratio": 1.18, "signal": "NONE" },
-            "20D": { "ret": 0.019, "rs": -0.017, "vol_ratio": 1.18, "signal": "NONE" }
+            "1D": {
+              "ret": -0.005,
+              "rs": -0.009,
+              "vol_ratio": 1.18,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.002,
+              "rs": -0.013,
+              "vol_ratio": 1.18,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.004,
+              "rs": -0.014,
+              "vol_ratio": 1.18,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.019,
+              "rs": -0.017,
+              "vol_ratio": 1.18,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -134,10 +234,30 @@
           "corr_spy": 0.92,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": 0.009, "rs": 0.005, "vol_ratio": 1.31, "signal": "NONE" },
-            "3D": { "ret": 0.021, "rs": 0.01, "vol_ratio": 1.31, "signal": "NONE" },
-            "5D": { "ret": 0.034, "rs": 0.016, "vol_ratio": 1.31, "signal": "NONE" },
-            "20D": { "ret": 0.062, "rs": 0.026, "vol_ratio": 1.31, "signal": "NONE" }
+            "1D": {
+              "ret": 0.009,
+              "rs": 0.005,
+              "vol_ratio": 1.31,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.021,
+              "rs": 0.01,
+              "vol_ratio": 1.31,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.034,
+              "rs": 0.016,
+              "vol_ratio": 1.31,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.062,
+              "rs": 0.026,
+              "vol_ratio": 1.31,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -155,10 +275,30 @@
           "corr_spy": 0.76,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": 0.004, "rs": 0.0, "vol_ratio": 0.85, "signal": "NONE" },
-            "3D": { "ret": 0.011, "rs": 0.0, "vol_ratio": 0.85, "signal": "NONE" },
-            "5D": { "ret": 0.019, "rs": 0.001, "vol_ratio": 0.85, "signal": "NONE" },
-            "20D": { "ret": 0.037, "rs": 0.001, "vol_ratio": 0.85, "signal": "NONE" }
+            "1D": {
+              "ret": 0.004,
+              "rs": 0.0,
+              "vol_ratio": 0.85,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.011,
+              "rs": 0.0,
+              "vol_ratio": 0.85,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.019,
+              "rs": 0.001,
+              "vol_ratio": 0.85,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.037,
+              "rs": 0.001,
+              "vol_ratio": 0.85,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -176,10 +316,30 @@
           "corr_spy": 0.88,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": 0.007, "rs": 0.003, "vol_ratio": 1.09, "signal": "NONE" },
-            "3D": { "ret": 0.017, "rs": 0.006, "vol_ratio": 1.09, "signal": "NONE" },
-            "5D": { "ret": 0.028, "rs": 0.01, "vol_ratio": 1.09, "signal": "NONE" },
-            "20D": { "ret": 0.052, "rs": 0.016, "vol_ratio": 1.09, "signal": "NONE" }
+            "1D": {
+              "ret": 0.007,
+              "rs": 0.003,
+              "vol_ratio": 1.09,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.017,
+              "rs": 0.006,
+              "vol_ratio": 1.09,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.028,
+              "rs": 0.01,
+              "vol_ratio": 1.09,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.052,
+              "rs": 0.016,
+              "vol_ratio": 1.09,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -197,10 +357,30 @@
           "corr_spy": 0.73,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": 0.002, "rs": -0.002, "vol_ratio": 0.91, "signal": "NONE" },
-            "3D": { "ret": 0.007, "rs": -0.004, "vol_ratio": 0.91, "signal": "NONE" },
-            "5D": { "ret": 0.012, "rs": -0.006, "vol_ratio": 0.91, "signal": "NONE" },
-            "20D": { "ret": 0.025, "rs": -0.011, "vol_ratio": 0.91, "signal": "NONE" }
+            "1D": {
+              "ret": 0.002,
+              "rs": -0.002,
+              "vol_ratio": 0.91,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.007,
+              "rs": -0.004,
+              "vol_ratio": 0.91,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.012,
+              "rs": -0.006,
+              "vol_ratio": 0.91,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.025,
+              "rs": -0.011,
+              "vol_ratio": 0.91,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -218,10 +398,30 @@
           "corr_spy": 0.77,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": 0.005, "rs": 0.001, "vol_ratio": 1.02, "signal": "NONE" },
-            "3D": { "ret": 0.012, "rs": 0.001, "vol_ratio": 1.02, "signal": "NONE" },
-            "5D": { "ret": 0.02, "rs": 0.002, "vol_ratio": 1.02, "signal": "NONE" },
-            "20D": { "ret": 0.04, "rs": 0.004, "vol_ratio": 1.02, "signal": "NONE" }
+            "1D": {
+              "ret": 0.005,
+              "rs": 0.001,
+              "vol_ratio": 1.02,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.012,
+              "rs": 0.001,
+              "vol_ratio": 1.02,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.02,
+              "rs": 0.002,
+              "vol_ratio": 1.02,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.04,
+              "rs": 0.004,
+              "vol_ratio": 1.02,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -239,10 +439,30 @@
           "corr_spy": 0.85,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": 0.006, "rs": 0.002, "vol_ratio": 1.08, "signal": "NONE" },
-            "3D": { "ret": 0.015, "rs": 0.004, "vol_ratio": 1.08, "signal": "NONE" },
-            "5D": { "ret": 0.024, "rs": 0.006, "vol_ratio": 1.08, "signal": "NONE" },
-            "20D": { "ret": 0.045, "rs": 0.009, "vol_ratio": 1.08, "signal": "NONE" }
+            "1D": {
+              "ret": 0.006,
+              "rs": 0.002,
+              "vol_ratio": 1.08,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.015,
+              "rs": 0.004,
+              "vol_ratio": 1.08,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.024,
+              "rs": 0.006,
+              "vol_ratio": 1.08,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.045,
+              "rs": 0.009,
+              "vol_ratio": 1.08,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -260,10 +480,30 @@
           "corr_spy": 0.79,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": 0.005, "rs": 0.001, "vol_ratio": 0.99, "signal": "NONE" },
-            "3D": { "ret": 0.013, "rs": 0.002, "vol_ratio": 0.99, "signal": "NONE" },
-            "5D": { "ret": 0.021, "rs": 0.003, "vol_ratio": 0.99, "signal": "NONE" },
-            "20D": { "ret": 0.039, "rs": 0.003, "vol_ratio": 0.99, "signal": "NONE" }
+            "1D": {
+              "ret": 0.005,
+              "rs": 0.001,
+              "vol_ratio": 0.99,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.013,
+              "rs": 0.002,
+              "vol_ratio": 0.99,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.021,
+              "rs": 0.003,
+              "vol_ratio": 0.99,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.039,
+              "rs": 0.003,
+              "vol_ratio": 0.99,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -281,10 +521,30 @@
           "corr_spy": 0.56,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": -0.002, "rs": -0.006, "vol_ratio": 0.88, "signal": "NONE" },
-            "3D": { "ret": 0.001, "rs": -0.01, "vol_ratio": 0.88, "signal": "NONE" },
-            "5D": { "ret": 0.005, "rs": -0.013, "vol_ratio": 0.88, "signal": "NONE" },
-            "20D": { "ret": 0.012, "rs": -0.024, "vol_ratio": 0.88, "signal": "NONE" }
+            "1D": {
+              "ret": -0.002,
+              "rs": -0.006,
+              "vol_ratio": 0.88,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.001,
+              "rs": -0.01,
+              "vol_ratio": 0.88,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.005,
+              "rs": -0.013,
+              "vol_ratio": 0.88,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.012,
+              "rs": -0.024,
+              "vol_ratio": 0.88,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -302,10 +562,30 @@
           "corr_spy": 0.59,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": 0.001, "rs": -0.003, "vol_ratio": 0.96, "signal": "NONE" },
-            "3D": { "ret": 0.004, "rs": -0.007, "vol_ratio": 0.96, "signal": "NONE" },
-            "5D": { "ret": 0.009, "rs": -0.009, "vol_ratio": 0.96, "signal": "NONE" },
-            "20D": { "ret": 0.018, "rs": -0.018, "vol_ratio": 0.96, "signal": "NONE" }
+            "1D": {
+              "ret": 0.001,
+              "rs": -0.003,
+              "vol_ratio": 0.96,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.004,
+              "rs": -0.007,
+              "vol_ratio": 0.96,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.009,
+              "rs": -0.009,
+              "vol_ratio": 0.96,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.018,
+              "rs": -0.018,
+              "vol_ratio": 0.96,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -323,10 +603,30 @@
           "corr_spy": 0.72,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": 0.003, "rs": -0.001, "vol_ratio": 1.04, "signal": "NONE" },
-            "3D": { "ret": 0.008, "rs": -0.003, "vol_ratio": 1.04, "signal": "NONE" },
-            "5D": { "ret": 0.014, "rs": -0.004, "vol_ratio": 1.04, "signal": "NONE" },
-            "20D": { "ret": 0.029, "rs": -0.007, "vol_ratio": 1.04, "signal": "NONE" }
+            "1D": {
+              "ret": 0.003,
+              "rs": -0.001,
+              "vol_ratio": 1.04,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.008,
+              "rs": -0.003,
+              "vol_ratio": 1.04,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.014,
+              "rs": -0.004,
+              "vol_ratio": 1.04,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.029,
+              "rs": -0.007,
+              "vol_ratio": 1.04,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -344,10 +644,30 @@
           "corr_spy": 0.88,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": 0.007, "rs": 0.003, "vol_ratio": 1.09, "signal": "NONE" },
-            "3D": { "ret": 0.017, "rs": 0.006, "vol_ratio": 1.09, "signal": "NONE" },
-            "5D": { "ret": 0.028, "rs": 0.01, "vol_ratio": 1.09, "signal": "NONE" },
-            "20D": { "ret": 0.052, "rs": 0.016, "vol_ratio": 1.09, "signal": "NONE" }
+            "1D": {
+              "ret": 0.007,
+              "rs": 0.003,
+              "vol_ratio": 1.09,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.017,
+              "rs": 0.006,
+              "vol_ratio": 1.09,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.028,
+              "rs": 0.01,
+              "vol_ratio": 1.09,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.052,
+              "rs": 0.016,
+              "vol_ratio": 1.09,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -365,10 +685,30 @@
           "corr_spy": 0.62,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": -0.004, "rs": -0.008, "vol_ratio": 0.86, "signal": "NONE" },
-            "3D": { "ret": -0.001, "rs": -0.012, "vol_ratio": 0.86, "signal": "NONE" },
-            "5D": { "ret": 0.003, "rs": -0.015, "vol_ratio": 0.86, "signal": "NONE" },
-            "20D": { "ret": 0.01, "rs": -0.026, "vol_ratio": 0.86, "signal": "NONE" }
+            "1D": {
+              "ret": -0.004,
+              "rs": -0.008,
+              "vol_ratio": 0.86,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.001,
+              "rs": -0.012,
+              "vol_ratio": 0.86,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.003,
+              "rs": -0.015,
+              "vol_ratio": 0.86,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.01,
+              "rs": -0.026,
+              "vol_ratio": 0.86,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -386,10 +726,30 @@
           "corr_spy": 0.38,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": -0.006, "rs": -0.01, "vol_ratio": 0.92, "signal": "NONE" },
-            "3D": { "ret": -0.005, "rs": -0.016, "vol_ratio": 0.92, "signal": "NONE" },
-            "5D": { "ret": -0.002, "rs": -0.02, "vol_ratio": 0.92, "signal": "NONE" },
-            "20D": { "ret": 0.006, "rs": -0.03, "vol_ratio": 0.92, "signal": "NONE" }
+            "1D": {
+              "ret": -0.006,
+              "rs": -0.01,
+              "vol_ratio": 0.92,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.005,
+              "rs": -0.016,
+              "vol_ratio": 0.92,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.002,
+              "rs": -0.02,
+              "vol_ratio": 0.92,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.006,
+              "rs": -0.03,
+              "vol_ratio": 0.92,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -407,10 +767,30 @@
           "corr_spy": 0.85,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": 0.006, "rs": 0.002, "vol_ratio": 1.08, "signal": "NONE" },
-            "3D": { "ret": 0.015, "rs": 0.004, "vol_ratio": 1.08, "signal": "NONE" },
-            "5D": { "ret": 0.024, "rs": 0.006, "vol_ratio": 1.08, "signal": "NONE" },
-            "20D": { "ret": 0.045, "rs": 0.009, "vol_ratio": 1.08, "signal": "NONE" }
+            "1D": {
+              "ret": 0.006,
+              "rs": 0.002,
+              "vol_ratio": 1.08,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.015,
+              "rs": 0.004,
+              "vol_ratio": 1.08,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.024,
+              "rs": 0.006,
+              "vol_ratio": 1.08,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.045,
+              "rs": 0.009,
+              "vol_ratio": 1.08,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -428,10 +808,30 @@
           "corr_spy": 0.83,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": 0.012, "rs": 0.008, "vol_ratio": 1.48, "signal": "NONE" },
-            "3D": { "ret": 0.027, "rs": 0.016, "vol_ratio": 1.48, "signal": "NONE" },
-            "5D": { "ret": 0.043, "rs": 0.025, "vol_ratio": 1.48, "signal": "NONE" },
-            "20D": { "ret": 0.079, "rs": 0.043, "vol_ratio": 1.48, "signal": "NONE" }
+            "1D": {
+              "ret": 0.012,
+              "rs": 0.008,
+              "vol_ratio": 1.48,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.027,
+              "rs": 0.016,
+              "vol_ratio": 1.48,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.043,
+              "rs": 0.025,
+              "vol_ratio": 1.48,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.079,
+              "rs": 0.043,
+              "vol_ratio": 1.48,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -449,10 +849,30 @@
           "corr_spy": -0.12,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": 0.007, "rs": 0.003, "vol_ratio": 1.15, "signal": "NONE" },
-            "3D": { "ret": 0.015, "rs": 0.004, "vol_ratio": 1.15, "signal": "NONE" },
-            "5D": { "ret": 0.023, "rs": 0.005, "vol_ratio": 1.15, "signal": "NONE" },
-            "20D": { "ret": 0.044, "rs": 0.008, "vol_ratio": 1.15, "signal": "NONE" }
+            "1D": {
+              "ret": 0.007,
+              "rs": 0.003,
+              "vol_ratio": 1.15,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.015,
+              "rs": 0.004,
+              "vol_ratio": 1.15,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.023,
+              "rs": 0.005,
+              "vol_ratio": 1.15,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.044,
+              "rs": 0.008,
+              "vol_ratio": 1.15,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -470,10 +890,30 @@
           "corr_spy": -0.96,
           "corr_source": "hint_seed",
           "horizons": {
-            "1D": { "ret": -0.004, "rs": -0.008, "vol_ratio": 1.03, "signal": "NONE" },
-            "3D": { "ret": -0.011, "rs": -0.022, "vol_ratio": 1.03, "signal": "NONE" },
-            "5D": { "ret": -0.018, "rs": -0.036, "vol_ratio": 1.03, "signal": "NONE" },
-            "20D": { "ret": -0.035, "rs": -0.071, "vol_ratio": 1.03, "signal": "NONE" }
+            "1D": {
+              "ret": 0.004,
+              "rs": 0.0,
+              "vol_ratio": 1.03,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.011,
+              "rs": -0.022,
+              "vol_ratio": 1.03,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.018,
+              "rs": -0.036,
+              "vol_ratio": 1.03,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.035,
+              "rs": -0.071,
+              "vol_ratio": 1.03,
+              "signal": "NONE"
+            }
           }
         },
         {
@@ -489,12 +929,32 @@
           "lag_bdays": 0,
           "flags": [],
           "corr_spy": 1.0,
-          "corr_source": "hint_seed",
+          "corr_source": "seed_benchmark",
           "horizons": {
-            "1D": { "ret": 0.004, "rs": 0.0, "vol_ratio": 1.05, "signal": "NONE" },
-            "3D": { "ret": 0.011, "rs": 0.0, "vol_ratio": 1.05, "signal": "NONE" },
-            "5D": { "ret": 0.018, "rs": 0.0, "vol_ratio": 1.05, "signal": "NONE" },
-            "20D": { "ret": 0.036, "rs": 0.0, "vol_ratio": 1.05, "signal": "NONE" }
+            "1D": {
+              "ret": 0.004,
+              "rs": 0.0,
+              "vol_ratio": 1.05,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.011,
+              "rs": 0.0,
+              "vol_ratio": 1.05,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.018,
+              "rs": 0.0,
+              "vol_ratio": 1.05,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.036,
+              "rs": 0.0,
+              "vol_ratio": 1.05,
+              "signal": "NONE"
+            }
           }
         }
       ]
