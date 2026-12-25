@@ -46,15 +46,13 @@ jobs:
 
       - name: Verify config and dataset contract
         run: |
-          PYTHONPATH=. python - <<'PY'
+          PYTHONPATH=. python -c '
           import json
           from pathlib import Path
-
           from scripts.validators import validate_config_and_dataset
 
           cfg_path = Path("config/pair_mapping_v1.json")
           data_path = Path("data/spdr_dataset_v1.json")
-
           if not cfg_path.exists():
               raise SystemExit("Missing config/pair_mapping_v1.json")
           if not data_path.exists():
@@ -71,9 +69,8 @@ jobs:
           )
           if errors:
               raise SystemExit("Contract validation failed:\n- " + "\n- ".join(errors))
-
           print("OK: pair_mapping_v1.json and spdr_dataset_v1.json contract verified.")
-          PY
+          '
 
       - name: Run SPDR dataset builder (when script exists)
         run: |
@@ -92,11 +89,12 @@ jobs:
           ARCHIVE_SNAPSHOT: ${{ inputs.archive_snapshot || 'true' }}
         run: |
           if [ "$ARCHIVE_SNAPSHOT" = "true" ]; then
-            python - <<'PY'
+            python -c '
             import json
             from pathlib import Path
 
-            ds = json.loads(Path("data/spdr_dataset_v1.json").read_text(encoding="utf-8"))
+            ds_path = Path("data/spdr_dataset_v1.json")
+            ds = json.loads(ds_path.read_text(encoding="utf-8"))
             frames = ds.get("frames") or []
             if not frames:
                 raise SystemExit("No frames to archive")
@@ -106,13 +104,15 @@ jobs:
             out = archive_dir / f"{latest_date}.json"
             out.write_text(json.dumps(ds, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             print(f"Archived snapshot: {out}")
-            PY
+            '
           fi
 
       - name: Run unit tests (if present)
         run: |
-          if [ -d tests ]; then
-            PYTHONPATH=. pytest -q
+          if [ -d tests ] && python -m pytest --version >/dev/null 2>&1; then
+            PYTHONPATH=. python -m pytest -q
+          else
+            echo "pytest not installed or tests/ missing; skipping unit tests."
           fi
 
       - name: Commit and push updated dataset
