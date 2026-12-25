@@ -13,7 +13,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from scripts.calculators import build_horizons_payload, compute_rolling_corr, compute_vol_ratio
 from scripts.fetchers import (
-    fetch_fred_context_from_seed,
+    fetch_fred_context_live,
     fetch_us_spdr_series_from_seed,
     load_seed_dataset,
 )
@@ -149,7 +149,7 @@ def build_dataset(
             "corr_definition": "corr_spy",
             "fred_scoring": "excluded_context_only",
         },
-        "fred_context": fetch_fred_context_from_seed(seed),
+        "fred_context": fetch_fred_context_live(seed),
         "frames": [
             {
                 "date": frame_date,
