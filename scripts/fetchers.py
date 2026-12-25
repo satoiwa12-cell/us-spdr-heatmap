@@ -1,15 +1,13 @@
 from __future__ import annotations
 
-import csv
-import io
 import json
 import math
 import os
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -142,64 +140,71 @@ def fetch_fred_context_from_seed(seed_dataset: dict[str, Any] | None) -> dict[st
     return merged
 
 
-def _fetch_fred_latest_obs(
+def _fetch_fred_latest_obs_api(
     series_id: str,
-    timeout_sec: float = 20.0,
-    lookback_days: int = 180,
+    api_key: str,
+    *,
+    timeout_sec: float = 15.0,
     retries: int = 1,
+    limit: int = 10,
 ) -> tuple[float | None, str | None]:
-    """FRED公式CSV (fredgraph.csv) から直近期間の有効数値と観測日を返す。失敗時は (None, None)。"""
-    start_date = (datetime.now(timezone.utc) - timedelta(days=lookback_days)).strftime("%Y-%m-%d")
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={start_date}"
+    """FRED 公式 JSON API から直近の有効数値と観測日を返す。失敗時は (None, None)。"""
+    query = urllib.parse.urlencode(
+        {
+            "series_id": series_id,
+            "api_key": api_key,
+            "file_type": "json",
+            "sort_order": "desc",
+            "limit": str(limit),
+        }
+    )
+    url = f"https://api.stlouisfed.org/fred/series/observations?{query}"
     req = urllib.request.Request(url, headers={"User-Agent": "us-spdr-heatmap/1.0"})
 
-    text: str | None = None
-    status: int | None = None
+    payload: dict[str, Any] | None = None
     for attempt in range(retries + 1):
         try:
             with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
-                status = getattr(resp, "status", None)
-                text = resp.read().decode("utf-8", errors="replace")
+                raw = resp.read().decode("utf-8", errors="replace")
+            parsed = json.loads(raw)
+            if isinstance(parsed, dict):
+                payload = parsed
             break
         except urllib.error.HTTPError as exc:
             print(f"[fred] {series_id}: HTTP {exc.code} ({exc.reason})")
             return None, None
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
             if attempt < retries:
-                time.sleep(1.5)
+                time.sleep(1.0)
                 continue
             print(f"[fred] {series_id}: fetch error: {exc}")
             return None, None
 
-    if not text:
+    if not payload:
         return None, None
 
-    reader = csv.reader(io.StringIO(text))
-    header = next(reader, None)
-    if not header or len(header) < 2:
-        print(f"[fred] {series_id}: invalid CSV header (status={status}, header={header})")
+    observations = payload.get("observations")
+    if not isinstance(observations, list):
+        print(f"[fred] {series_id}: missing observations list")
         return None, None
 
-    latest_val: float | None = None
-    latest_date: str | None = None
-    valid_rows = 0
-    for row in reader:
-        if len(row) < 2:
+    for obs in observations:
+        if not isinstance(obs, dict):
             continue
-        obs_date, raw_val = row[0].strip(), row[1].strip()
-        if not raw_val or raw_val == ".":
+        obs_date = str(obs.get("date") or "").strip()
+        raw_val = str(obs.get("value") or "").strip()
+        if not obs_date or not raw_val or raw_val == ".":
             continue
         try:
             val = float(raw_val)
         except ValueError:
             continue
         if math.isfinite(val):
-            latest_val = val
-            latest_date = obs_date
-            valid_rows += 1
+            print(f"[fred] {series_id}: latest={val} ({obs_date})")
+            return val, obs_date
 
-    print(f"[fred] {series_id}: status={status}, rows={valid_rows}, latest={latest_val} ({latest_date})")
-    return latest_val, latest_date
+    print(f"[fred] {series_id}: no valid observations in response")
+    return None, None
 
 
 def _derive_regime_label(
@@ -220,22 +225,27 @@ def _derive_regime_label(
 def fetch_fred_context_live(
     seed_dataset: dict[str, Any] | None,
     *,
+    api_key: str | None = None,
     enable_network: bool | None = None,
-    timeout_sec: float = 20.0,
+    timeout_sec: float = 15.0,
 ) -> dict[str, Any]:
-    """FRED実取得を優先し、欠損項目のみシードで補完する（非加算・0埋め禁止）。"""
+    """FRED API を優先し、未設定・欠損時はシード補完または None/UNKNOWN に縮退する。"""
     base = fetch_fred_context_from_seed(seed_dataset)
     if enable_network is None:
         env_flag = os.environ.get("ENABLE_FRED_FETCH", "1").strip().lower()
         enable_network = env_flag not in {"0", "false", "no", "off"}
 
+    resolved_key = (api_key if api_key is not None else os.environ.get("FRED_API_KEY", "")).strip()
     if not enable_network:
         print("[fred] network fetch disabled via ENABLE_FRED_FETCH; using seed")
         return base
+    if not resolved_key:
+        print("[fred] FRED_API_KEY not set; using seed/fallback")
+        return base
 
-    ust_val, ust_date = _fetch_fred_latest_obs("DGS10", timeout_sec=timeout_sec)
-    vix_val, vix_date = _fetch_fred_latest_obs("VIXCLS", timeout_sec=timeout_sec)
-    hy_pct, hy_date = _fetch_fred_latest_obs("BAMLH0A0HYM2", timeout_sec=timeout_sec)
+    ust_val, ust_date = _fetch_fred_latest_obs_api("DGS10", resolved_key, timeout_sec=timeout_sec)
+    vix_val, vix_date = _fetch_fred_latest_obs_api("VIXCLS", resolved_key, timeout_sec=timeout_sec)
+    hy_pct, hy_date = _fetch_fred_latest_obs_api("BAMLH0A0HYM2", resolved_key, timeout_sec=timeout_sec)
     hy_bps = round(hy_pct * 100.0, 2) if hy_pct is not None else None
 
     ust_10y = ust_val if ust_val is not None else base.get("ust_10y")
@@ -262,3 +272,4 @@ def fetch_fred_context_live(
         "hy_spread_bps": hy_spread_bps,
         "regime_label": regime_label,
     }
+
