@@ -1,1 +1,139 @@
+name: Build and Validate US SPDR Dataset
 
+on:
+  schedule:
+    # US引け後（JST 07:30頃を想定したUTC指定。サマータイム差は手動実行または調整で吸収）
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      archive_snapshot:
+        description: "Save daily snapshot under data/archive/spdr/YYYY-MM-DD.json"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: spdr-dataset-pipeline
+  cancel-in-progress: false
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+    env:
+      TZ: America/New_York
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies (if present)
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+
+      - name: Verify config and dataset contract
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          cfg_path = Path("config/pair_mapping_v1.json")
+          data_path = Path("data/spdr_dataset_v1.json")
+
+          if not cfg_path.exists():
+              raise SystemExit("Missing config/pair_mapping_v1.json")
+          if not data_path.exists():
+              raise SystemExit("Missing data/spdr_dataset_v1.json")
+
+          cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+          ds = json.loads(data_path.read_text(encoding="utf-8"))
+
+          cfg_items = cfg.get("items", [])
+          frames = ds.get("frames", [])
+          if not frames:
+              raise SystemExit("spdr_dataset_v1.json has no frames")
+
+          latest_tiles = frames[-1].get("tiles", [])
+          if len(cfg_items) != 22 or len(latest_tiles) != 22:
+              raise SystemExit(
+                  f"Tile count mismatch: config={len(cfg_items)}, latest_frame={len(latest_tiles)}"
+              )
+
+          cfg_by_jp = {x["jp"]: x for x in cfg_items}
+          data_by_jp = {x["jp"]: x for x in latest_tiles}
+          if set(cfg_by_jp.keys()) != set(data_by_jp.keys()):
+              raise SystemExit("JP ticker set mismatch between config and dataset")
+
+          for jp, c in cfg_by_jp.items():
+              d = data_by_jp[jp]
+              if c["us"] != d.get("us"):
+                  raise SystemExit(f"US mapping drift for {jp}: cfg={c['us']} data={d.get('us')}")
+              if c["band"] != d.get("band"):
+                  raise SystemExit(f"Band drift for {jp}: cfg={c['band']} data={d.get('band')}")
+
+          # 国内実績層との非混入ガード（リポジトリ内に誤配置されていないか確認）
+          if Path("data/heatmap_dataset_v1.json").exists():
+              raise SystemExit("Forbidden domestic dataset found in us-spdr-heatmap repo")
+
+          print("OK: pair_mapping_v1.json and spdr_dataset_v1.json contract verified.")
+          PY
+
+      - name: Run SPDR dataset builder (when script exists)
+        run: |
+          if [ -f scripts/build_spdr_dataset.py ]; then
+            python scripts/build_spdr_dataset.py \
+              --config config/pair_mapping_v1.json \
+              --output data/spdr_dataset_v1.json
+          else
+            echo "scripts/build_spdr_dataset.py not found; keeping existing data/spdr_dataset_v1.json"
+          fi
+
+      - name: Archive snapshot
+        env:
+          ARCHIVE_SNAPSHOT: ${{ inputs.archive_snapshot || 'true' }}
+        run: |
+          if [ "$ARCHIVE_SNAPSHOT" = "true" ]; then
+            python - <<'PY'
+            import json
+            from pathlib import Path
+
+            ds = json.loads(Path("data/spdr_dataset_v1.json").read_text(encoding="utf-8"))
+            latest_date = ds["frames"][-1]["date"]
+            archive_dir = Path("data/archive/spdr")
+            archive_dir.mkdir(parents=True, exist_ok=True)
+            out = archive_dir / f"{latest_date}.json"
+            out.write_text(json.dumps(ds, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            print(f"Archived snapshot: {out}")
+            PY
+          fi
+
+      - name: Run unit tests (if present)
+        run: |
+          if [ -d tests ]; then
+            pytest -q
+          fi
+
+      - name: Commit and push updated dataset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/spdr_dataset_v1.json data/archive/spdr 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(spdr): update spdr_dataset_v1.json"
+          git push
