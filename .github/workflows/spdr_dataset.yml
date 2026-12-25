@@ -46,31 +46,7 @@ jobs:
 
       - name: Verify config and dataset contract
         run: |
-          PYTHONPATH=. python -c '
-          import json
-          from pathlib import Path
-          from scripts.validators import validate_config_and_dataset
-
-          cfg_path = Path("config/pair_mapping_v1.json")
-          data_path = Path("data/spdr_dataset_v1.json")
-          if not cfg_path.exists():
-              raise SystemExit("Missing config/pair_mapping_v1.json")
-          if not data_path.exists():
-              raise SystemExit("Missing data/spdr_dataset_v1.json")
-
-          cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-          ds = json.loads(data_path.read_text(encoding="utf-8"))
-          forbidden = Path("data/heatmap_dataset_v1.json").exists()
-
-          errors = validate_config_and_dataset(
-              cfg,
-              ds,
-              forbidden_domestic_path_exists=forbidden,
-          )
-          if errors:
-              raise SystemExit("Contract validation failed:\n- " + "\n- ".join(errors))
-          print("OK: pair_mapping_v1.json and spdr_dataset_v1.json contract verified.")
-          '
+          PYTHONPATH=. python -c 'import json, sys; from pathlib import Path; from scripts.validators import validate_config_and_dataset; cfg_p, ds_p = Path("config/pair_mapping_v1.json"), Path("data/spdr_dataset_v1.json"); (sys.exit("Missing config/pair_mapping_v1.json") if not cfg_p.exists() else None); (sys.exit("Missing data/spdr_dataset_v1.json") if not ds_p.exists() else None); errs = validate_config_and_dataset(json.loads(cfg_p.read_text(encoding="utf-8")), json.loads(ds_p.read_text(encoding="utf-8")), forbidden_domestic_path_exists=Path("data/heatmap_dataset_v1.json").exists()); sys.exit("Contract validation failed:\n- " + "\n- ".join(errs)) if errs else print("OK: pair_mapping_v1.json and spdr_dataset_v1.json contract verified.")'
 
       - name: Run SPDR dataset builder (when script exists)
         run: |
@@ -89,22 +65,7 @@ jobs:
           ARCHIVE_SNAPSHOT: ${{ inputs.archive_snapshot || 'true' }}
         run: |
           if [ "$ARCHIVE_SNAPSHOT" = "true" ]; then
-            python -c '
-            import json
-            from pathlib import Path
-
-            ds_path = Path("data/spdr_dataset_v1.json")
-            ds = json.loads(ds_path.read_text(encoding="utf-8"))
-            frames = ds.get("frames") or []
-            if not frames:
-                raise SystemExit("No frames to archive")
-            latest_date = frames[-1]["date"]
-            archive_dir = Path("data/archive/spdr")
-            archive_dir.mkdir(parents=True, exist_ok=True)
-            out = archive_dir / f"{latest_date}.json"
-            out.write_text(json.dumps(ds, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            print(f"Archived snapshot: {out}")
-            '
+            python -c 'import json, sys; from pathlib import Path; ds = json.loads(Path("data/spdr_dataset_v1.json").read_text(encoding="utf-8")); frames = ds.get("frames") or []; sys.exit("No frames to archive") if not frames else None; d = Path("data/archive/spdr"); d.mkdir(parents=True, exist_ok=True); out = d / f"{frames[-1][\"date\"]}.json"; out.write_text(json.dumps(ds, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"); print(f"Archived snapshot: {out}")'
           fi
 
       - name: Run unit tests (if present)
