@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "count": 1,
+  "dates": [
+    "2026-12-25"
+  ],
+  "entries": [
+    {
+      "date": "2026-12-25",
+      "file": "2026-12-25.json",
+      "is_provisional": false
+    }
+  ]
+}
