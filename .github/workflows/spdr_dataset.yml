@@ -52,6 +52,8 @@ jobs:
           PYTHONPATH=. python -m scripts.validators
 
       - name: Run SPDR dataset builder (when script exists)
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: |
           if [ -f scripts/build_spdr_dataset.py ]; then
             cp data/spdr_dataset_v1.json /tmp/spdr_seed.json
