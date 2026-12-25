@@ -98,3 +98,16 @@ def validate_config_and_dataset(
                 errors.append(f"Tile {jp} has lag_bdays={lag} without STALE flag")
 
     return errors
+
+if __name__ == "__main__":
+    import json
+    from pathlib import Path
+
+    cfg = json.loads(Path("config/pair_mapping_v1.json").read_text(encoding="utf-8"))
+    ds = json.loads(Path("data/spdr_dataset_v1.json").read_text(encoding="utf-8"))
+    forbidden = Path("data/heatmap_dataset_v1.json").exists()
+    errs = validate_config_and_dataset(cfg, ds, forbidden_domestic_path_exists=forbidden)
+    if errs:
+        raise SystemExit("Contract validation failed:\n- " + "\n- ".join(errs))
+    print("OK: pair_mapping_v1.json and spdr_dataset_v1.json contract verified.")
+
