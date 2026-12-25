@@ -1,1 +1,12 @@
-
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+*.egg-info/
+dist/
+build/
+.env
+.DS_Store
+data/*.tmp
+data/*.bak
