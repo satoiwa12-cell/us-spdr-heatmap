@@ -46,9 +46,11 @@ jobs:
 
       - name: Verify config and dataset contract
         run: |
-          python - <<'PY'
+          PYTHONPATH=. python - <<'PY'
           import json
           from pathlib import Path
+
+          from scripts.validators import validate_config_and_dataset
 
           cfg_path = Path("config/pair_mapping_v1.json")
           data_path = Path("data/spdr_dataset_v1.json")
@@ -60,33 +62,15 @@ jobs:
 
           cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
           ds = json.loads(data_path.read_text(encoding="utf-8"))
+          forbidden = Path("data/heatmap_dataset_v1.json").exists()
 
-          cfg_items = cfg.get("items", [])
-          frames = ds.get("frames", [])
-          if not frames:
-              raise SystemExit("spdr_dataset_v1.json has no frames")
-
-          latest_tiles = frames[-1].get("tiles", [])
-          if len(cfg_items) != 22 or len(latest_tiles) != 22:
-              raise SystemExit(
-                  f"Tile count mismatch: config={len(cfg_items)}, latest_frame={len(latest_tiles)}"
-              )
-
-          cfg_by_jp = {x["jp"]: x for x in cfg_items}
-          data_by_jp = {x["jp"]: x for x in latest_tiles}
-          if set(cfg_by_jp.keys()) != set(data_by_jp.keys()):
-              raise SystemExit("JP ticker set mismatch between config and dataset")
-
-          for jp, c in cfg_by_jp.items():
-              d = data_by_jp[jp]
-              if c["us"] != d.get("us"):
-                  raise SystemExit(f"US mapping drift for {jp}: cfg={c['us']} data={d.get('us')}")
-              if c["band"] != d.get("band"):
-                  raise SystemExit(f"Band drift for {jp}: cfg={c['band']} data={d.get('band')}")
-
-          # 国内実績層との非混入ガード（リポジトリ内に誤配置されていないか確認）
-          if Path("data/heatmap_dataset_v1.json").exists():
-              raise SystemExit("Forbidden domestic dataset found in us-spdr-heatmap repo")
+          errors = validate_config_and_dataset(
+              cfg,
+              ds,
+              forbidden_domestic_path_exists=forbidden,
+          )
+          if errors:
+              raise SystemExit("Contract validation failed:\n- " + "\n- ".join(errors))
 
           print("OK: pair_mapping_v1.json and spdr_dataset_v1.json contract verified.")
           PY
@@ -94,8 +78,10 @@ jobs:
       - name: Run SPDR dataset builder (when script exists)
         run: |
           if [ -f scripts/build_spdr_dataset.py ]; then
+            cp data/spdr_dataset_v1.json /tmp/spdr_seed.json
             python scripts/build_spdr_dataset.py \
               --config config/pair_mapping_v1.json \
+              --seed-dataset /tmp/spdr_seed.json \
               --output data/spdr_dataset_v1.json
           else
             echo "scripts/build_spdr_dataset.py not found; keeping existing data/spdr_dataset_v1.json"
@@ -111,7 +97,10 @@ jobs:
             from pathlib import Path
 
             ds = json.loads(Path("data/spdr_dataset_v1.json").read_text(encoding="utf-8"))
-            latest_date = ds["frames"][-1]["date"]
+            frames = ds.get("frames") or []
+            if not frames:
+                raise SystemExit("No frames to archive")
+            latest_date = frames[-1]["date"]
             archive_dir = Path("data/archive/spdr")
             archive_dir.mkdir(parents=True, exist_ok=True)
             out = archive_dir / f"{latest_date}.json"
@@ -123,7 +112,7 @@ jobs:
       - name: Run unit tests (if present)
         run: |
           if [ -d tests ]; then
-            pytest -q
+            PYTHONPATH=. pytest -q
           fi
 
       - name: Commit and push updated dataset
