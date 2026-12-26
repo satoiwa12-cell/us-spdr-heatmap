@@ -109,3 +109,22 @@ def test_build_dataset_from_repo_files_if_present(tmp_path: Path) -> None:
     forbidden = (REPO_ROOT / "data" / "heatmap_dataset_v1.json").exists()
     errors = validate_config_and_dataset(cfg, ds, forbidden_domestic_path_exists=forbidden)
     assert errors == []
+
+def test_short_closes_keeps_longer_horizons_none() -> None:
+    closes = [100.0, 100.4]
+    bench = [100.0, 100.4]
+    payload = build_horizons_payload(closes, bench, 1.05, is_missing=False, sign=1.0)
+    assert payload["1D"]["ret"] == 0.004
+    assert payload["3D"]["ret"] is None
+    assert payload["5D"]["ret"] is None
+    assert payload["20D"]["ret"] is None
+
+
+def test_seed_inverse_roundtrip_behavior_documented() -> None:
+    # fetch_us_spdr_series_from_seed は 1D.ret から closes を復元し、
+    # build_horizons_payload 側で sign=-1.0 を再適用する契約を確認する
+    closes = [100.0, 100.4]
+    bench = [100.0, 100.4]
+    payload = build_horizons_payload(closes, bench, 1.03, is_missing=False, sign=-1.0)
+    assert payload["1D"]["ret"] == -0.004
+
