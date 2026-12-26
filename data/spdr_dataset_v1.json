@@ -891,7 +891,7 @@
           "corr_source": "hint_seed",
           "horizons": {
             "1D": {
-              "ret": 0.004,
+              "ret": -0.004,
               "rs": 0.0,
               "vol_ratio": 1.03,
               "signal": "NONE"
