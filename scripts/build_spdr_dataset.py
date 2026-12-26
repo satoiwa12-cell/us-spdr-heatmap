@@ -92,13 +92,14 @@ def build_dataset(
             seed_vol = (seed_tile["horizons"].get("1D") or {}).get("vol_ratio")
             if isinstance(seed_vol, (int, float)):
                 vol_ratio = float(seed_vol)
-
+                
+　　　　　effective_build_sign = 1.0 if ts.seed_ret_is_signed else sign
         horizons_payload = build_horizons_payload(
             ts.closes,
             bench_series.closes,
             vol_ratio,
             is_missing=ts.missing,
-            sign=sign,
+            sign=effective_build_sign,
         )
 
         # シード由来の多期間リターンがある場合は接続性試験用に補完（MISSING時は厳格にNone維持）
