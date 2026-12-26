@@ -22,6 +22,7 @@ class TickerSeries:
     missing: bool = False
     corr_spy_hint: float | None = None
     corr_source: str = "seed"
+    seed_ret_is_signed: bool = False
 
 
 def collect_unique_tickers(items: list[dict[str, Any]], benchmark: str = "SPY") -> list[str]:
