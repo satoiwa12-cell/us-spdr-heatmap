@@ -807,6 +807,13 @@
       }
     }
 
+　　 
+    function toFiniteOrNull(v) {
+    if (v === null || v === undefined || typeof v === "boolean") return null;
+    const n = typeof v === "number" ? v : Number(v);
+    return Number.isFinite(n) ? n : null;
+   }
+
     function pickHorizon(horizonsObj, horizon) {
       if (!horizonsObj || typeof horizonsObj !== "object") return null;
       return horizonsObj[horizon] || horizonsObj["1D"] || horizonsObj["5D"] || null;
