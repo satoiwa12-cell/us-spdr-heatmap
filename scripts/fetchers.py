@@ -121,6 +121,7 @@ def fetch_us_spdr_series_from_seed(
             missing=missing,
             corr_spy_hint=float(corr_hint) if isinstance(corr_hint, (int, float)) else None,
             corr_source=str(tile.get("corr_source") or "seed"),
+            seed_ret_is_signed=not missing,
         )
 
     return series_map
