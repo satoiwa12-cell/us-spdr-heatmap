@@ -93,7 +93,7 @@ def build_dataset(
             if isinstance(seed_vol, (int, float)):
                 vol_ratio = float(seed_vol)
                 
-　　　　　effective_build_sign = 1.0 if ts.seed_ret_is_signed else sign
+        effective_build_sign = 1.0 if ts.seed_ret_is_signed else sign
         horizons_payload = build_horizons_payload(
             ts.closes,
             bench_series.closes,
