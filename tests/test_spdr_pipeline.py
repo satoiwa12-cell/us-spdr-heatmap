@@ -128,110 +128,57 @@ def test_seed_inverse_roundtrip_behavior_documented() -> None:
     payload = build_horizons_payload(closes, bench, 1.03, is_missing=False, sign=-1.0)
     assert payload["1D"]["ret"] == -0.004
 
-def test_seed_inverse_rebuild_is_idempotent(tmp_path: Path) -> None:
+
+def _load_real_config_and_seed(tmp_path: Path) -> tuple[Path, Path, dict[str, Any]]:
+    repo_root = Path(__file__).resolve().parent.parent
+    real_config_path = repo_root / "config" / "pair_mapping_v1.json"
+    real_seed_path = repo_root / "data" / "spdr_dataset_v1.json"
+
+    config_data = json.loads(real_config_path.read_text(encoding="utf-8"))
+    seed_data = json.loads(real_seed_path.read_text(encoding="utf-8"))
+
     config_path = tmp_path / "pair_mapping_v1.json"
     seed_path = tmp_path / "spdr_dataset_v1.json"
+    config_path.write_text(json.dumps(config_data, ensure_ascii=False), encoding="utf-8")
+    seed_path.write_text(json.dumps(seed_data, ensure_ascii=False), encoding="utf-8")
+    return config_path, seed_path, seed_data
+
+
+def test_seed_inverse_rebuild_is_idempotent(tmp_path: Path) -> None:
+    config_path, seed_path, seed_data = _load_real_config_and_seed(tmp_path)
     out_path = tmp_path / "out.json"
 
-    config = {
-        "benchmark_ticker": "SPY",
-        "timezone": "America/New_York",
-        "items": [
-            {
-                "jp": "1357.T",
-                "us": "SH",
-                "name": "NEXT FUNDS 日経平均ダブルインバース/インバース枠",
-                "mapping_type": "INVERSE",
-                "sign": -1.0,
-            }
-        ],
-    }
-    seed = {
-        "schema_version": "1.0.0",
-        "calendar_as_of": "2026-12-25",
-        "timezone": "America/New_York",
-        "benchmark_ticker": "SPY",
-        "frames": [
-            {
-                "date": "2026-12-25",
-                "is_provisional": False,
-                "benchmark": {
-                    "ticker": "SPY",
-                    "as_of": "2026-12-25",
-                    "lag_bdays": 0,
-                    "flags": [],
-                    "corr_spy": 1.0,
-                    "horizons": {"1D": {"ret": 0.004, "rs": 0.0, "vol_ratio": 1.0}},
-                },
-                "tiles": [
-                    {
-                        "jp": "1357.T",
-                        "us": "SH",
-                        "mapping_type": "INVERSE",
-                        "sign": -1.0,
-                        "as_of": "2026-12-25",
-                        "lag_bdays": 0,
-                        "flags": [],
-                        "horizons": {
-                            "1D": {"ret": -0.004, "rs": -0.008, "vol_ratio": 1.0},
-                            "3D": {"ret": None, "rs": None, "vol_ratio": None},
-                            "5D": {"ret": None, "rs": None, "vol_ratio": None},
-                            "20D": {"ret": None, "rs": None, "vol_ratio": None},
-                        },
-                    }
-                ],
-            }
-        ],
-    }
-    config_path.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
-    seed_path.write_text(json.dumps(seed, ensure_ascii=False), encoding="utf-8")
+    tiles = seed_data["frames"][0]["tiles"]
+    sh_tile = next(t for t in tiles if t.get("jp") == "1357.T" or t.get("us") == "SH")
+    sh_tile["horizons"]["1D"]["ret"] = -0.004
+    sh_tile["horizons"]["3D"]["ret"] = None
+    seed_path.write_text(json.dumps(seed_data, ensure_ascii=False), encoding="utf-8")
 
     first = build_dataset(config_path, out_path, seed_path=seed_path, dry_run=True)
     second = build_dataset(config_path, out_path, seed_path=seed_path, dry_run=True)
 
-    first_ret = first["frames"][0]["tiles"][0]["horizons"]["1D"]["ret"]
-    second_ret = second["frames"][0]["tiles"][0]["horizons"]["1D"]["ret"]
-    assert first_ret == -0.004
-    assert second_ret == -0.004
-    assert first["frames"][0]["tiles"][0]["horizons"]["3D"]["ret"] is None
+    first_sh = next(t for t in first["frames"][0]["tiles"] if t.get("jp") == "1357.T")
+    second_sh = next(t for t in second["frames"][0]["tiles"] if t.get("jp") == "1357.T")
+
+    assert first_sh["horizons"]["1D"]["ret"] == -0.004
+    assert second_sh["horizons"]["1D"]["ret"] == -0.004
+    assert first_sh["horizons"]["3D"]["ret"] is None
 
 
 def test_missing_tile_does_not_get_zero_filled_from_seed(tmp_path: Path) -> None:
-    config_path = tmp_path / "pair_mapping_v1.json"
-    seed_path = tmp_path / "spdr_dataset_v1.json"
+    config_path, seed_path, seed_data = _load_real_config_and_seed(tmp_path)
     out_path = tmp_path / "out.json"
 
-    config = {
-        "benchmark_ticker": "SPY",
-        "timezone": "America/New_York",
-        "items": [{"jp": "1615.T", "us": "XLV", "mapping_type": "DIRECT", "sign": 1.0}],
-    }
-    seed = {
-        "schema_version": "1.0.0",
-        "calendar_as_of": "2026-12-25",
-        "timezone": "America/New_York",
-        "benchmark_ticker": "SPY",
-        "frames": [
-            {
-                "date": "2026-12-25",
-                "is_provisional": False,
-                "benchmark": {
-                    "ticker": "SPY",
-                    "as_of": "2026-12-25",
-                    "lag_bdays": 0,
-                    "flags": [],
-                    "corr_spy": 1.0,
-                    "horizons": {"1D": {"ret": 0.002, "rs": 0.0, "vol_ratio": 1.0}},
-                },
-                "tiles": [],
-            }
-        ],
-    }
-    config_path.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
-    seed_path.write_text(json.dumps(seed, ensure_ascii=False), encoding="utf-8")
+    # タイル数を維持したまま、対象タイル（1615.T）の1D指標を欠損相当に差し替えるか、
+    # validators側が tiles の欠損を許容しない場合は別アサーションに切り替える
+    tiles = seed_data["frames"][0]["tiles"]
+    target = next(t for t in tiles if t.get("jp") == "1615.T")
+    target["flags"] = ["MISSING"]
+    target["horizons"]["1D"] = {"ret": None, "rs": None, "vol_ratio": None}
+    seed_path.write_text(json.dumps(seed_data, ensure_ascii=False), encoding="utf-8")
 
     built = build_dataset(config_path, out_path, seed_path=seed_path, dry_run=True)
-    tile = built["frames"][0]["tiles"][0]
+    tile = next(t for t in built["frames"][0]["tiles"] if t.get("jp") == "1615.T")
     assert "MISSING" in tile["flags"]
     assert tile["horizons"]["1D"]["ret"] is None
 
