@@ -1,1 +1,30 @@
+{
+  "version": "0.1.0",
+  "direction": "us_spdr_to_jp",
+  "timezone": {
+    "us_close": "America/New_York",
+    "jp_session": "Asia/Tokyo",
+    "rule": "US(t) close -> JP(t) or JP(t+1) after cutoff; strictly disallow future JP->US"
+  },
+  "cushion_factors": [
+    { "id": "usdjpy", "role": "fx", "transform": "ret_pct" },
+    { "id": "us10y", "role": "rates", "transform": "diff_bp" },
+    { "id": "nk_fut_gap", "role": "index_gap", "transform": "ret_pct" }
+  ],
+  "sector_links": [
+    { "us": "XLK", "jp_targets": ["1625", "1626", "200A"], "weight_hint": "high" },
+    { "us": "XLI", "jp_targets": ["1624", "1619", "1628"], "weight_hint": "high" },
+    { "us": "XLB", "jp_targets": ["1623", "1620"], "weight_hint": "medium" },
+    { "us": "XLE", "jp_targets": ["1618", "1627"], "weight_hint": "medium" },
+    { "us": "XLY", "jp_targets": ["1622", "1630"], "weight_hint": "medium" },
+    { "us": "XLF", "jp_targets": ["1615", "1632", "1633"], "weight_hint": "medium" },
+    { "us": "XLV", "jp_targets": ["1621"], "weight_hint": "low_to_mid" },
+    { "us": "XLP", "jp_targets": ["1617"], "weight_hint": "defensive" },
+    { "us": "XLU", "jp_targets": ["1627", "1489"], "weight_hint": "defensive" },
+    { "us": "XLC", "jp_targets": ["1626"], "weight_hint": "watch" },
+    { "us": "XLRE", "jp_targets": ["1633"], "weight_hint": "rates_sensitive" }
+  ],
+  "horizons": ["1D", "3D", "5D", "20D"],
+  "missing_policy": "preserve_null_never_zero"
+}
 
