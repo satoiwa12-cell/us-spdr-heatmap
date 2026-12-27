@@ -51,6 +51,24 @@ def validate_config_and_dataset(
         return errors
 
     latest = frames[-1]
+    benchmark = latest.get("benchmark")
+    if not isinstance(benchmark, dict):
+        errors.append("Latest frame benchmark is not a dict")
+    else:
+        bm_horizons = benchmark.get("horizons")
+        bm_flags = benchmark.get("flags") or []
+        bm_missing = isinstance(bm_flags, list) and "MISSING" in bm_flags
+        if not isinstance(bm_horizons, dict):
+            errors.append("Missing horizons dict for benchmark")
+        else:
+            for h in HORIZONS:
+                if h not in bm_horizons:
+                    errors.append(f"Missing horizon {h} for benchmark")
+                elif bm_missing:
+                    h_val = bm_horizons.get(h) or {}
+                    if any(h_val.get(k) is not None for k in ("ret", "rs", "vol_ratio")):
+                        errors.append(f"MISSING benchmark must have null metrics at {h}")
+
     tiles = latest.get("tiles")
     if not isinstance(tiles, list):
         errors.append("Latest frame tiles is not a list")
@@ -97,7 +115,13 @@ def validate_config_and_dataset(
             if not (isinstance(flags, list) and "STALE" in flags):
                 errors.append(f"Tile {jp} has lag_bdays={lag} without STALE flag")
 
+        corr_source = tile.get("corr_source")
+        corr_spy = tile.get("corr_spy")
+        if corr_source == "rolling_20d" and not isinstance(corr_spy, (int, float)):
+            errors.append(f"Tile {jp} has corr_source=rolling_20d without numeric corr_spy")
+
     return errors
+
 
 if __name__ == "__main__":
     import json
@@ -110,4 +134,3 @@ if __name__ == "__main__":
     if errs:
         raise SystemExit("Contract validation failed:\n- " + "\n- ".join(errs))
     print("OK: pair_mapping_v1.json and spdr_dataset_v1.json contract verified.")
-
