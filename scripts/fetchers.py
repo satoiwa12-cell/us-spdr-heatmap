@@ -8,11 +8,12 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date as dt_date
 from pathlib import Path
 from typing import Any
 
 from scripts.market_history_fetcher import fetch_market_history_with_fallback
+from scripts.series_aligner import align_series_to_calendar
 
 
 @dataclass
@@ -22,33 +23,11 @@ class TickerSeries:
     lag_bdays: int | None
     closes: list[float | None]
     volumes: list[float | None]
-    dates: list[str] | None = None
-    source: str = "seed"
-    is_provisional: bool = False
     missing: bool = False
     corr_spy_hint: float | None = None
-    corr_source: str = "seed"
-    seed_ret_is_signed: bool = False
-
-
-def count_business_days(start_iso: str | None, end_iso: str | None) -> int | None:
-    """start_iso から end_iso までの土日除外営業日数を返す。"""
-    if not start_iso or not end_iso:
-        return None
-    try:
-        d0 = date.fromisoformat(start_iso[:10])
-        d1 = date.fromisoformat(end_iso[:10])
-    except ValueError:
-        return None
-    if d1 <= d0:
-        return 0
-    cur = d0
-    bdays = 0
-    while cur < d1:
-        cur += timedelta(days=1)
-        if cur.weekday() < 5:
-            bdays += 1
-    return bdays
+    corr_source: str = "missing"
+    ret_space: str = "missing"  # "raw_price" | "archive_seed" | "missing"
+    latest_is_ffilled: bool = False
 
 
 def collect_unique_tickers(items: list[dict[str, Any]], benchmark: str = "SPY") -> list[str]:
@@ -69,79 +48,225 @@ def load_seed_dataset(path: Path) -> dict[str, Any] | None:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def load_archive_series_fallback(
+def _env_flag(name: str, default: bool = True) -> bool:
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() not in {"0", "false", "no", "off"}
+
+
+def _count_business_days_between(start_iso: str | None, end_iso: str | None) -> int | None:
+    if not start_iso or not end_iso:
+        return None
+    try:
+        d0 = dt_date.fromisoformat(start_iso[:10])
+        d1 = dt_date.fromisoformat(end_iso[:10])
+    except ValueError:
+        return None
+    if d1 <= d0:
+        return 0
+    days = 0
+    cur = d0
+    while cur < d1:
+        cur = dt_date.fromordinal(cur.toordinal() + 1)
+        if cur.weekday() < 5:
+            days += 1
+    return days
+
+
+def _extract_hints_by_us(seed_dataset: dict[str, Any] | None) -> dict[str, float | None]:
+    hints: dict[str, float | None] = {}
+    if not seed_dataset or not isinstance(seed_dataset.get("frames"), list) or not seed_dataset["frames"]:
+        return hints
+    latest = seed_dataset["frames"][-1]
+    for tile in latest.get("tiles") or []:
+        us = tile.get("us")
+        if us and us not in hints and isinstance(tile.get("corr_spy"), (int, float)):
+            hints[str(us)] = float(tile["corr_spy"])
+    return hints
+
+
+def _load_archive_series(
     archive_dir: Path,
-    benchmark: str = "SPY",
-    max_files: int = 30,
-) -> dict[str, dict[str, Any]]:
-    """data/archive/spdr/*.json からティッカー別の直近系列を復元する。"""
-    if not archive_dir.exists() or not archive_dir.is_dir():
-        return {}
+    ticker: str,
+    benchmark: str,
+    *,
+    corr_hint: float | None = None,
+) -> TickerSeries | None:
+    index_path = archive_dir / "index.json"
+    if not index_path.exists():
+        return None
+    try:
+        idx = json.loads(index_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    entries = idx.get("entries") if isinstance(idx, dict) else None
+    if not isinstance(entries, list) or not entries:
+        return None
 
-    files = sorted(
-        [p for p in archive_dir.glob("*.json") if p.name != "index.json"],
-        key=lambda p: p.name,
-    )[-max_files:]
+    dates: list[str] = []
+    closes: list[float | None] = []
+    volumes: list[float | None] = []
+    last_as_of: str | None = None
+    last_lag: int | None = None
+    resolved_hint = 1.0 if ticker == benchmark else corr_hint
 
-    series_by_ticker: dict[str, list[tuple[str, float | None, float | None]]] = {}
-    for path in files:
+    for entry in entries[-60:]:
+        fname = entry.get("file") if isinstance(entry, dict) else None
+        if not fname:
+            continue
+        snap_path = archive_dir / str(fname)
+        if not snap_path.exists():
+            continue
         try:
-            payload = json.loads(path.read_text(encoding="utf-8"))
+            snap = json.loads(snap_path.read_text(encoding="utf-8"))
+            frame = (snap.get("frames") or [None])[-1]
+            if not isinstance(frame, dict):
+                continue
+            f_date = str(frame.get("date") or "").strip()
+            if not f_date:
+                continue
+
+            if ticker == benchmark:
+                bm = frame.get("benchmark") or {}
+                h1d = (bm.get("horizons") or {}).get("1D") or {}
+                ret_1d = h1d.get("ret")
+                vol_r = h1d.get("vol_ratio")
+                if isinstance(ret_1d, (int, float)) and math.isfinite(float(ret_1d)):
+                    prev_c = closes[-1] if closes else 100.0
+                    dates.append(f_date)
+                    closes.append(round((prev_c or 100.0) * (1.0 + float(ret_1d)), 6))
+                    volumes.append(float(vol_r) if isinstance(vol_r, (int, float)) else None)
+                    last_as_of = str(bm.get("as_of") or f_date)
+                    last_lag = bm.get("lag_bdays") if isinstance(bm.get("lag_bdays"), int) else None
+            else:
+                tile = next((t for t in (frame.get("tiles") or []) if t.get("us") == ticker), None)
+                if not isinstance(tile, dict):
+                    continue
+                h1d = (tile.get("horizons") or {}).get("1D") or {}
+                ret_1d = h1d.get("ret")
+                vol_r = h1d.get("vol_ratio")
+                if isinstance(ret_1d, (int, float)) and math.isfinite(float(ret_1d)):
+                    prev_c = closes[-1] if closes else 100.0
+                    dates.append(f_date)
+                    closes.append(round((prev_c or 100.0) * (1.0 + float(ret_1d)), 6))
+                    volumes.append(float(vol_r) if isinstance(vol_r, (int, float)) else None)
+                    last_as_of = str(tile.get("as_of") or f_date)
+                    last_lag = tile.get("lag_bdays") if isinstance(tile.get("lag_bdays"), int) else None
+                    if resolved_hint is None and isinstance(tile.get("corr_spy"), (int, float)):
+                        resolved_hint = float(tile["corr_spy"])
         except Exception:
             continue
-        frames = payload.get("frames") if isinstance(payload, dict) else None
-        if not isinstance(frames, list) or not frames:
+
+    if not dates:
+        return None
+
+    return TickerSeries(
+        ticker=ticker,
+        as_of=last_as_of,
+        lag_bdays=last_lag,
+        closes=closes,
+        volumes=volumes,
+        missing=False,
+        corr_spy_hint=resolved_hint,
+        corr_source="hint_seed" if resolved_hint is not None else "missing",
+        ret_space="archive_seed",
+        latest_is_ffilled=False,
+    )
+
+
+def fetch_us_spdr_series_live(
+    items: list[dict[str, Any]],
+    seed_dataset: dict[str, Any] | None,
+    *,
+    benchmark: str = "SPY",
+    calendar_as_of: str | None = None,
+    archive_dir: Path | None = None,
+    enable_yf: bool | None = None,
+    enable_twelvedata_fallback: bool | None = None,
+) -> dict[str, TickerSeries]:
+    """Live (YF -> TD) -> Archive -> MISSING の順で us 単位に取得し、シード数値補完は行わない。"""
+    tickers = collect_unique_tickers(items, benchmark=benchmark)
+    use_yf = _env_flag("ENABLE_YF_FETCH", True) if enable_yf is None else enable_yf
+    use_td = (
+        _env_flag("ENABLE_TWELVEDATA_FALLBACK", False)
+        if enable_twelvedata_fallback is None
+        else enable_twelvedata_fallback
+    )
+
+    hints_by_us = _extract_hints_by_us(seed_dataset)
+    raw_histories: dict[str, Any] = {}
+    for ticker in tickers:
+        raw_histories[ticker] = fetch_market_history_with_fallback(
+            ticker,
+            range_str="6mo",
+            enable_yahoo=use_yf,
+            enable_twelvedata_fallback=use_td,
+        )
+
+    bench_hist = raw_histories.get(benchmark)
+    bench_calendar = list(bench_hist.dates) if bench_hist and bench_hist.dates else []
+    ref_as_of = (bench_hist.as_of if bench_hist and bench_hist.as_of else None) or calendar_as_of
+
+    series_map: dict[str, TickerSeries] = {}
+    for ticker in tickers:
+        hint = 1.0 if ticker == benchmark else hints_by_us.get(ticker)
+        hist = raw_histories.get(ticker)
+        if hist is not None and hist.closes:
+            if ticker != benchmark and bench_calendar:
+                aligned = align_series_to_calendar(
+                    bench_calendar,
+                    hist.dates,
+                    hist.closes,
+                    hist.volumes,
+                    max_ffill_days=1,
+                )
+                closes = aligned.closes
+                volumes = aligned.volumes
+                effective_as_of = aligned.effective_as_of or hist.as_of
+                latest_ffilled = aligned.latest_is_ffilled
+            else:
+                closes = list(hist.closes)
+                volumes = list(hist.volumes)
+                effective_as_of = hist.as_of
+                latest_ffilled = False
+
+            lag = _count_business_days_between(effective_as_of, ref_as_of)
+            series_map[ticker] = TickerSeries(
+                ticker=ticker,
+                as_of=effective_as_of,
+                lag_bdays=lag,
+                closes=closes,
+                volumes=volumes,
+                missing=False,
+                corr_spy_hint=hint,
+                corr_source="rolling_20d",
+                ret_space="raw_price",
+                latest_is_ffilled=latest_ffilled,
+            )
             continue
-        frame = frames[-1]
-        frame_date = str(frame.get("date") or path.stem)
 
-        bm = frame.get("benchmark") or {}
-        if str(bm.get("ticker") or benchmark) == benchmark:
-            bh = (bm.get("horizons") or {}).get("1D") or {}
-            ret_1d = bh.get("ret")
-            vol = bh.get("vol_ratio")
-            if isinstance(ret_1d, (int, float)) and math.isfinite(float(ret_1d)):
-                series_by_ticker.setdefault(benchmark, []).append(
-                    (
-                        str(bm.get("as_of") or frame_date),
-                        round(100.0 * (1.0 + float(ret_1d)), 6),
-                        float(vol) if isinstance(vol, (int, float)) else 1.0,
-                    )
-                )
-
-        for tile in frame.get("tiles") or []:
-            us = str(tile.get("us") or "").strip()
-            if not us:
+        if archive_dir is not None:
+            arch = _load_archive_series(archive_dir, ticker, benchmark, corr_hint=hint)
+            if arch is not None:
+                arch.lag_bdays = _count_business_days_between(arch.as_of, ref_as_of)
+                series_map[ticker] = arch
                 continue
-            flags = tile.get("flags") or []
-            if "MISSING" in flags:
-                continue
-            h1d = (tile.get("horizons") or {}).get("1D") or {}
-            ret_1d = h1d.get("ret")
-            vol = h1d.get("vol_ratio")
-            if isinstance(ret_1d, (int, float)) and math.isfinite(float(ret_1d)):
-                series_by_ticker.setdefault(us, []).append(
-                    (
-                        str(tile.get("as_of") or frame_date),
-                        round(100.0 * (1.0 + float(ret_1d)), 6),
-                        float(vol) if isinstance(vol, (int, float)) else 1.0,
-                    )
-                )
 
-    out: dict[str, dict[str, Any]] = {}
-    for ticker, rows in series_by_ticker.items():
-        rows.sort(key=lambda x: x[0])
-        dedup: dict[str, tuple[float | None, float | None]] = {}
-        for dt, c, v in rows:
-            dedup[dt] = (c, v)
-        dates = sorted(dedup.keys())
-        out[ticker] = {
-            "dates": dates,
-            "closes": [dedup[d][0] for d in dates],
-            "volumes": [dedup[d][1] for d in dates],
-            "as_of": dates[-1] if dates else None,
-        }
-    return out
+        series_map[ticker] = TickerSeries(
+            ticker=ticker,
+            as_of=None,
+            lag_bdays=None,
+            closes=[],
+            volumes=[],
+            missing=True,
+            corr_spy_hint=hint,
+            corr_source="missing",
+            ret_space="missing",
+            latest_is_ffilled=False,
+        )
+
+    return series_map
 
 
 def fetch_us_spdr_series_from_seed(
@@ -151,6 +276,7 @@ def fetch_us_spdr_series_from_seed(
     benchmark: str = "SPY",
     calendar_as_of: str | None = None,
 ) -> dict[str, TickerSeries]:
+    """テスト/オフライン互換用のシード復元エントリ（本番ビルドは fetch_us_spdr_series_live を使用）。"""
     tickers = collect_unique_tickers(items, benchmark=benchmark)
     series_map: dict[str, TickerSeries] = {}
 
@@ -177,19 +303,16 @@ def fetch_us_spdr_series_from_seed(
             flags = seed_bench.get("flags") or []
             lag = seed_bench.get("lag_bdays")
             missing = "MISSING" in flags or not closes
-            as_of = seed_bench.get("as_of") or seed_date or calendar_as_of
             series_map[ticker] = TickerSeries(
                 ticker=ticker,
-                as_of=as_of,
-                lag_bdays=lag if isinstance(lag, int) else None,
+                as_of=None if missing else (seed_bench.get("as_of") or seed_date or calendar_as_of),
+                lag_bdays=None if missing else (lag if isinstance(lag, int) else None),
                 closes=closes,
                 volumes=volumes,
-                dates=[as_of] * len(closes) if as_of and closes else None,
-                source="seed_benchmark",
-                is_provisional=False,
                 missing=missing,
                 corr_spy_hint=1.0,
-                corr_source="seed_benchmark",
+                corr_source="missing" if missing else "hint_seed",
+                ret_space="missing" if missing else "archive_seed",
             )
             continue
 
@@ -197,16 +320,14 @@ def fetch_us_spdr_series_from_seed(
         if not tile:
             series_map[ticker] = TickerSeries(
                 ticker=ticker,
-                as_of=seed_date or calendar_as_of,
+                as_of=None,
                 lag_bdays=None,
                 closes=[],
                 volumes=[],
-                dates=None,
-                source="missing",
-                is_provisional=False,
                 missing=True,
                 corr_spy_hint=None,
                 corr_source="missing",
+                ret_space="missing",
             )
             continue
 
@@ -220,115 +341,17 @@ def fetch_us_spdr_series_from_seed(
         closes = [] if missing else [100.0, round(100.0 * (1.0 + float(ret_1d)), 6)]
         volumes = [] if missing else [1.0, float(vol) if isinstance(vol, (int, float)) else 1.0]
         corr_hint = tile.get("corr_spy")
-        as_of = tile.get("as_of") or seed_date or calendar_as_of
         series_map[ticker] = TickerSeries(
             ticker=ticker,
-            as_of=as_of,
-            lag_bdays=lag if isinstance(lag, int) else None,
+            as_of=None if missing else (tile.get("as_of") or seed_date or calendar_as_of),
+            lag_bdays=None if missing else (lag if isinstance(lag, int) else None),
             closes=closes,
             volumes=volumes,
-            dates=[as_of] * len(closes) if as_of and closes else None,
-            source="seed",
-            is_provisional=False,
             missing=missing,
             corr_spy_hint=float(corr_hint) if isinstance(corr_hint, (int, float)) else None,
-            corr_source=str(tile.get("corr_source") or "seed"),
-            seed_ret_is_signed=not missing,
+            corr_source="missing" if missing else str(tile.get("corr_source") or "hint_seed"),
+            ret_space="missing" if missing else "archive_seed",
         )
-
-    return series_map
-
-
-def fetch_us_spdr_series_live(
-    items: list[dict[str, Any]],
-    seed_dataset: dict[str, Any] | None,
-    *,
-    benchmark: str = "SPY",
-    calendar_as_of: str | None = None,
-    archive_dir: Path | None = None,
-    range_str: str = "6mo",
-    enable_network: bool | None = None,
-    enable_twelvedata_fallback: bool | None = None,
-) -> dict[str, TickerSeries]:
-    """ティッカー一意化で実系列を取得し、失敗時はアーカイブ→シードへ縮退する。"""
-    tickers = collect_unique_tickers(items, benchmark=benchmark)
-    seed_map = fetch_us_spdr_series_from_seed(
-        items, seed_dataset, benchmark=benchmark, calendar_as_of=calendar_as_of
-    )
-
-    if enable_network is None:
-        env_flag = os.environ.get("ENABLE_YF_FETCH", "1").strip().lower()
-        enable_network = env_flag not in {"0", "false", "no", "off"}
-
-    if enable_twelvedata_fallback is None:
-        td_flag = os.environ.get("ENABLE_TWELVEDATA_FALLBACK", "0").strip().lower()
-        enable_twelvedata_fallback = td_flag in {"1", "true", "yes", "on"}
-
-    archive_map = (
-        load_archive_series_fallback(archive_dir, benchmark=benchmark)
-        if archive_dir is not None
-        else {}
-    )
-
-    series_map: dict[str, TickerSeries] = {}
-    ref_date = calendar_as_of
-
-    for idx, ticker in enumerate(tickers):
-        hist = (
-            fetch_market_history_with_fallback(
-                ticker,
-                range_str=range_str,
-                enable_yahoo=enable_network,
-                enable_twelvedata_fallback=enable_twelvedata_fallback,
-            )
-            if enable_network
-            else None
-        )
-
-        if hist is not None and hist.closes:
-            if ticker == benchmark and hist.as_of:
-                ref_date = hist.as_of
-            as_of = hist.as_of or ref_date
-            lag = count_business_days(as_of, ref_date) if (as_of and ref_date) else None
-            series_map[ticker] = TickerSeries(
-                ticker=ticker,
-                as_of=as_of,
-                lag_bdays=lag,
-                closes=hist.closes,
-                volumes=hist.volumes,
-                dates=hist.dates,
-                source=hist.source,
-                is_provisional=hist.is_provisional,
-                missing=False,
-                corr_spy_hint=seed_map[ticker].corr_spy_hint,
-                corr_source=hist.source,
-                seed_ret_is_signed=False,
-            )
-            if idx < len(tickers) - 1:
-                time.sleep(0.25)
-            continue
-
-        arc = archive_map.get(ticker)
-        if arc and arc.get("closes"):
-            as_of = arc.get("as_of") or ref_date
-            lag = count_business_days(as_of, ref_date) if (as_of and ref_date) else None
-            series_map[ticker] = TickerSeries(
-                ticker=ticker,
-                as_of=as_of,
-                lag_bdays=lag,
-                closes=arc["closes"],
-                volumes=arc["volumes"],
-                dates=arc.get("dates"),
-                source="archive",
-                is_provisional=False,
-                missing=False,
-                corr_spy_hint=seed_map[ticker].corr_spy_hint,
-                corr_source="archive",
-                seed_ret_is_signed=False,
-            )
-            continue
-
-        series_map[ticker] = seed_map[ticker]
 
     return series_map
 
@@ -356,6 +379,7 @@ def _fetch_fred_latest_obs_api(
     retries: int = 1,
     limit: int = 10,
 ) -> tuple[float | None, str | None]:
+    """FRED 公式 JSON API から直近の有効数値と観測日を返す。失敗時は (None, None)。"""
     query = urllib.parse.urlencode(
         {
             "series_id": series_id,
@@ -419,6 +443,7 @@ def _derive_regime_label(
     vix: float | None,
     hy_spread_bps: float | None,
 ) -> str:
+    """非加算の文脈ラベル算出。1つでも欠損があれば UNKNOWN に固定。"""
     if ust_10y is None or vix is None or hy_spread_bps is None:
         return "UNKNOWN"
     if vix >= 25.0 or hy_spread_bps >= 500.0:
@@ -435,6 +460,7 @@ def fetch_fred_context_live(
     enable_network: bool | None = None,
     timeout_sec: float = 15.0,
 ) -> dict[str, Any]:
+    """FRED API を優先し、未設定・欠損時はシード補完または None/UNKNOWN に縮退する。"""
     base = fetch_fred_context_from_seed(seed_dataset)
     if enable_network is None:
         env_flag = os.environ.get("ENABLE_FRED_FETCH", "1").strip().lower()
