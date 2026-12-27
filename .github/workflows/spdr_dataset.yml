@@ -2,7 +2,6 @@ name: Build and Validate US SPDR Dataset
 
 on:
   schedule:
-    # US引け後（JST 07:30頃を想定したUTC指定。サマータイム差は手動実行または調整で吸収）
     - cron: "30 22 * * 1-5"
   workflow_dispatch:
     inputs:
@@ -41,6 +40,7 @@ concurrency:
 jobs:
   build-and-validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       TZ: America/New_York
       ENABLE_YF_FETCH: "1"
@@ -62,32 +62,48 @@ jobs:
             pip install -r requirements.txt
           fi
 
-      - name: Verify config and dataset contract
+      - name: Restore market cache
+        uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: spdr-market-cache-v1-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            spdr-market-cache-v1-${{ runner.os }}-
+
+      - name: Verify pre-build config and dataset contract
         run: |
           test -f config/pair_mapping_v1.json
           test -f data/spdr_dataset_v1.json
           test ! -f data/heatmap_dataset_v1.json
+          test -f scripts/build_spdr_dataset.py
           PYTHONPATH=. python -m scripts.validators
 
-      - name: Run SPDR dataset builder (when script exists)
+      - name: Run SPDR dataset builder
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           ENABLE_YF_FETCH: ${{ inputs.enable_yf_fetch || 'true' }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
         run: |
-          if [ -f scripts/build_spdr_dataset.py ]; then
-            cp data/spdr_dataset_v1.json /tmp/spdr_seed.json
-            EXTRA_ARGS=""
-            if [ "$DRY_RUN" = "true" ]; then
-              EXTRA_ARGS="--dry-run"
-            fi
+          cp data/spdr_dataset_v1.json /tmp/spdr_seed.json
+          if [ "$DRY_RUN" = "true" ]; then
             python scripts/build_spdr_dataset.py \
               --config config/pair_mapping_v1.json \
               --seed-dataset /tmp/spdr_seed.json \
-              --output data/spdr_dataset_v1.json \
-              $EXTRA_ARGS
+              --output /tmp/spdr_dataset_dry.json \
+              --dry-run
           else
-            echo "scripts/build_spdr_dataset.py not found; keeping existing data/spdr_dataset_v1.json"
+            python scripts/build_spdr_dataset.py \
+              --config config/pair_mapping_v1.json \
+              --seed-dataset /tmp/spdr_seed.json \
+              --output data/spdr_dataset_v1.json
+          fi
+
+      - name: Verify post-build dataset contract
+        env:
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: |
+          if [ "$DRY_RUN" != "true" ]; then
+            PYTHONPATH=. python -m scripts.validators
           fi
 
       - name: Archive snapshot
@@ -126,7 +142,10 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data/spdr_dataset_v1.json data/archive/spdr 2>/dev/null || true
+          git add data/spdr_dataset_v1.json
+          if [ -d data/archive/spdr ]; then
+            git add data/archive/spdr
+          fi
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
