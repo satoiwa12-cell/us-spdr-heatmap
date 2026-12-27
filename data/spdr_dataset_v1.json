@@ -1,13 +1,14 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-26T03:07:12Z",
-  "calendar_as_of": "2026-12-25",
+  "generated_at": "2026-12-27T14:55:53Z",
+  "calendar_as_of": "2026-12-24",
   "timezone": "America/New_York",
   "benchmark_ticker": "SPY",
   "contracts": {
     "lag_rule": "US[t] -> JP[t+1]",
     "vol_ratio": "daily_reference",
     "corr_definition": "corr_spy",
+    "rs_definition": "aligned_directional_spread",
     "fred_scoring": "excluded_context_only"
   },
   "fred_context": {
@@ -19,37 +20,37 @@
   },
   "frames": [
     {
-      "date": "2026-12-25",
+      "date": "2026-12-24",
       "is_provisional": false,
       "benchmark": {
         "ticker": "SPY",
-        "as_of": "2026-12-25",
+        "as_of": "2026-12-24",
         "lag_bdays": 0,
         "flags": [],
         "corr_spy": 1.0,
         "horizons": {
           "1D": {
-            "ret": 0.004,
+            "ret": 0.007884,
             "rs": 0.0,
-            "vol_ratio": 1.05,
+            "vol_ratio": 0.5138,
             "signal": "NONE"
           },
           "3D": {
-            "ret": null,
-            "rs": null,
-            "vol_ratio": 1.05,
+            "ret": 0.011962,
+            "rs": 0.0,
+            "vol_ratio": 0.5138,
             "signal": "NONE"
           },
           "5D": {
-            "ret": null,
-            "rs": null,
-            "vol_ratio": 1.05,
+            "ret": 0.029327,
+            "rs": 0.0,
+            "vol_ratio": 0.5138,
             "signal": "NONE"
           },
           "20D": {
-            "ret": null,
-            "rs": null,
-            "vol_ratio": 1.05,
+            "ret": 0.032831,
+            "rs": 0.0,
+            "vol_ratio": 0.5138,
             "signal": "NONE"
           }
         }
@@ -64,34 +65,34 @@
           "sign": 1.0,
           "weight": 0.7,
           "th": 1.5,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.74,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.8053,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": 0.006,
-              "rs": 0.002,
-              "vol_ratio": 1.12,
+              "ret": 0.004587,
+              "rs": -0.003297,
+              "vol_ratio": 0.509,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.014,
-              "rs": 0.003,
-              "vol_ratio": 1.12,
+              "ret": 0.030647,
+              "rs": 0.018685,
+              "vol_ratio": 0.509,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.022,
-              "rs": 0.004,
-              "vol_ratio": 1.12,
+              "ret": 0.072888,
+              "rs": 0.043561,
+              "vol_ratio": 0.509,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.041,
-              "rs": 0.005,
-              "vol_ratio": 1.12,
+              "ret": 0.057722,
+              "rs": 0.024891,
+              "vol_ratio": 0.509,
               "signal": "NONE"
             }
           }
@@ -105,34 +106,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.5,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.81,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.7026,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": 0.008,
-              "rs": 0.004,
-              "vol_ratio": 1.22,
+              "ret": 0.008518,
+              "rs": 0.000634,
+              "vol_ratio": 0.3324,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.016,
-              "rs": 0.005,
-              "vol_ratio": 1.22,
+              "ret": 0.018014,
+              "rs": 0.006052,
+              "vol_ratio": 0.3324,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.026,
-              "rs": 0.008,
-              "vol_ratio": 1.22,
+              "ret": 0.025995,
+              "rs": -0.003332,
+              "vol_ratio": 0.3324,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.048,
-              "rs": 0.012,
-              "vol_ratio": 1.22,
+              "ret": -0.028901,
+              "rs": -0.061732,
+              "vol_ratio": 0.3324,
               "signal": "NONE"
             }
           }
@@ -146,34 +147,34 @@
           "sign": 1.0,
           "weight": 0.7,
           "th": 1.5,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.68,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.5616,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": 0.003,
-              "rs": -0.001,
-              "vol_ratio": 0.94,
+              "ret": 0.003561,
+              "rs": -0.004323,
+              "vol_ratio": 1.2975,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.009,
-              "rs": -0.002,
-              "vol_ratio": 0.94,
+              "ret": 0.009375,
+              "rs": -0.002587,
+              "vol_ratio": 1.2975,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.015,
-              "rs": -0.003,
-              "vol_ratio": 0.94,
+              "ret": -0.002083,
+              "rs": -0.03141,
+              "vol_ratio": 1.2975,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.031,
-              "rs": -0.005,
-              "vol_ratio": 0.94,
+              "ret": -0.075721,
+              "rs": -0.108552,
+              "vol_ratio": 1.2975,
               "signal": "NONE"
             }
           }
@@ -187,34 +188,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.5,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.52,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.5591,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.005,
-              "rs": -0.009,
-              "vol_ratio": 1.18,
+              "ret": 0.008775,
+              "rs": 0.000891,
+              "vol_ratio": 0.3399,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.002,
-              "rs": -0.013,
-              "vol_ratio": 1.18,
+              "ret": 0.025268,
+              "rs": 0.013306,
+              "vol_ratio": 0.3399,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.004,
-              "rs": -0.014,
-              "vol_ratio": 1.18,
+              "ret": 0.057761,
+              "rs": 0.028434,
+              "vol_ratio": 0.3399,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.019,
-              "rs": -0.017,
-              "vol_ratio": 1.18,
+              "ret": 0.019376,
+              "rs": -0.013455,
+              "vol_ratio": 0.3399,
               "signal": "NONE"
             }
           }
@@ -228,34 +229,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.2,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.92,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.926,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": 0.009,
-              "rs": 0.005,
-              "vol_ratio": 1.31,
+              "ret": 0.004496,
+              "rs": -0.003388,
+              "vol_ratio": 0.2859,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.021,
-              "rs": 0.01,
-              "vol_ratio": 1.31,
+              "ret": -0.006109,
+              "rs": -0.018071,
+              "vol_ratio": 0.2859,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.034,
-              "rs": 0.016,
-              "vol_ratio": 1.31,
+              "ret": 0.01257,
+              "rs": -0.016757,
+              "vol_ratio": 0.2859,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.062,
-              "rs": 0.026,
-              "vol_ratio": 1.31,
+              "ret": 0.07555,
+              "rs": 0.042719,
+              "vol_ratio": 0.2859,
               "signal": "NONE"
             }
           }
@@ -276,27 +277,27 @@
           "corr_source": "hint_seed",
           "horizons": {
             "1D": {
-              "ret": 0.004,
-              "rs": 0.0,
-              "vol_ratio": 0.85,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.011,
-              "rs": 0.0,
-              "vol_ratio": 0.85,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.019,
-              "rs": 0.001,
-              "vol_ratio": 0.85,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.037,
-              "rs": 0.001,
-              "vol_ratio": 0.85,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -310,34 +311,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.5,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.88,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.8966,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": 0.007,
-              "rs": 0.003,
-              "vol_ratio": 1.09,
+              "ret": 0.006466,
+              "rs": -0.001418,
+              "vol_ratio": 0.3251,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.017,
-              "rs": 0.006,
-              "vol_ratio": 1.09,
+              "ret": 0.017451,
+              "rs": 0.005489,
+              "vol_ratio": 0.3251,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.028,
-              "rs": 0.01,
-              "vol_ratio": 1.09,
+              "ret": 0.036788,
+              "rs": 0.007461,
+              "vol_ratio": 0.3251,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.052,
-              "rs": 0.016,
-              "vol_ratio": 1.09,
+              "ret": 0.041178,
+              "rs": 0.008347,
+              "vol_ratio": 0.3251,
               "signal": "NONE"
             }
           }
@@ -351,34 +352,34 @@
           "sign": 1.0,
           "weight": 0.7,
           "th": 1.5,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.73,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.8789,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": 0.002,
-              "rs": -0.002,
-              "vol_ratio": 0.91,
+              "ret": 0.002383,
+              "rs": -0.005501,
+              "vol_ratio": 0.1826,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.007,
-              "rs": -0.004,
-              "vol_ratio": 0.91,
+              "ret": -0.00764,
+              "rs": -0.019602,
+              "vol_ratio": 0.1826,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.012,
-              "rs": -0.006,
-              "vol_ratio": 0.91,
+              "ret": 0.014937,
+              "rs": -0.01439,
+              "vol_ratio": 0.1826,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.025,
-              "rs": -0.011,
-              "vol_ratio": 0.91,
+              "ret": 0.060511,
+              "rs": 0.02768,
+              "vol_ratio": 0.1826,
               "signal": "NONE"
             }
           }
@@ -392,34 +393,34 @@
           "sign": 1.0,
           "weight": 0.7,
           "th": 1.2,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.77,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.7576,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": 0.005,
-              "rs": 0.001,
-              "vol_ratio": 1.02,
+              "ret": 0.00912,
+              "rs": 0.001236,
+              "vol_ratio": 0.3259,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.012,
-              "rs": 0.001,
-              "vol_ratio": 1.02,
+              "ret": 0.015531,
+              "rs": 0.003569,
+              "vol_ratio": 0.3259,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.02,
-              "rs": 0.002,
-              "vol_ratio": 1.02,
+              "ret": 0.01036,
+              "rs": -0.018967,
+              "vol_ratio": 0.3259,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.04,
-              "rs": 0.004,
-              "vol_ratio": 1.02,
+              "ret": -0.10248,
+              "rs": -0.135311,
+              "vol_ratio": 0.3259,
               "signal": "NONE"
             }
           }
@@ -433,34 +434,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.2,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.85,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.8486,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": 0.006,
-              "rs": 0.002,
-              "vol_ratio": 1.08,
+              "ret": 0.010447,
+              "rs": 0.002563,
+              "vol_ratio": 0.3049,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.015,
-              "rs": 0.004,
-              "vol_ratio": 1.08,
+              "ret": 0.020928,
+              "rs": 0.008966,
+              "vol_ratio": 0.3049,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.024,
-              "rs": 0.006,
-              "vol_ratio": 1.08,
+              "ret": 0.034101,
+              "rs": 0.004774,
+              "vol_ratio": 0.3049,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.045,
-              "rs": 0.009,
-              "vol_ratio": 1.08,
+              "ret": -0.007255,
+              "rs": -0.040086,
+              "vol_ratio": 0.3049,
               "signal": "NONE"
             }
           }
@@ -474,34 +475,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.2,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.79,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.6952,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": 0.005,
-              "rs": 0.001,
-              "vol_ratio": 0.99,
+              "ret": 0.012091,
+              "rs": 0.004207,
+              "vol_ratio": 0.5009,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.013,
-              "rs": 0.002,
-              "vol_ratio": 0.99,
+              "ret": 0.024299,
+              "rs": 0.012337,
+              "vol_ratio": 0.5009,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.021,
-              "rs": 0.003,
-              "vol_ratio": 0.99,
+              "ret": 0.062185,
+              "rs": 0.032858,
+              "vol_ratio": 0.5009,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.039,
-              "rs": 0.003,
-              "vol_ratio": 0.99,
+              "ret": 0.120042,
+              "rs": 0.087211,
+              "vol_ratio": 0.5009,
               "signal": "NONE"
             }
           }
@@ -515,34 +516,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.2,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.56,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.2556,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.002,
-              "rs": -0.006,
-              "vol_ratio": 0.88,
+              "ret": 0.007242,
+              "rs": -0.000642,
+              "vol_ratio": 0.2695,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.001,
-              "rs": -0.01,
-              "vol_ratio": 0.88,
+              "ret": 0.020055,
+              "rs": 0.008093,
+              "vol_ratio": 0.2695,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.005,
-              "rs": -0.013,
-              "vol_ratio": 0.88,
+              "ret": 0.011248,
+              "rs": -0.018079,
+              "vol_ratio": 0.2695,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.012,
-              "rs": -0.024,
-              "vol_ratio": 0.88,
+              "ret": -0.035645,
+              "rs": -0.068476,
+              "vol_ratio": 0.2695,
               "signal": "NONE"
             }
           }
@@ -556,34 +557,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.2,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.59,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.4128,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": 0.001,
-              "rs": -0.003,
-              "vol_ratio": 0.96,
+              "ret": 0.009568,
+              "rs": 0.001684,
+              "vol_ratio": 0.3041,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.004,
-              "rs": -0.007,
-              "vol_ratio": 0.96,
+              "ret": 0.019207,
+              "rs": 0.007245,
+              "vol_ratio": 0.3041,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.009,
-              "rs": -0.009,
-              "vol_ratio": 0.96,
+              "ret": 0.020697,
+              "rs": -0.00863,
+              "vol_ratio": 0.3041,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.018,
-              "rs": -0.018,
-              "vol_ratio": 0.96,
+              "ret": -0.011977,
+              "rs": -0.044808,
+              "vol_ratio": 0.3041,
               "signal": "NONE"
             }
           }
@@ -597,34 +598,34 @@
           "sign": 1.0,
           "weight": 0.7,
           "th": 1.5,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.72,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.5796,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": 0.003,
-              "rs": -0.001,
-              "vol_ratio": 1.04,
+              "ret": 0.000707,
+              "rs": -0.007177,
+              "vol_ratio": 0.3274,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.008,
-              "rs": -0.003,
-              "vol_ratio": 1.04,
+              "ret": 0.005092,
+              "rs": -0.00687,
+              "vol_ratio": 0.3274,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.014,
-              "rs": -0.004,
-              "vol_ratio": 1.04,
+              "ret": 0.000471,
+              "rs": -0.028856,
+              "vol_ratio": 0.3274,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.029,
-              "rs": -0.007,
-              "vol_ratio": 1.04,
+              "ret": -0.053313,
+              "rs": -0.086144,
+              "vol_ratio": 0.3274,
               "signal": "NONE"
             }
           }
@@ -638,34 +639,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.5,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.88,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.8966,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": 0.007,
-              "rs": 0.003,
-              "vol_ratio": 1.09,
+              "ret": 0.006466,
+              "rs": -0.001418,
+              "vol_ratio": 0.3251,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.017,
-              "rs": 0.006,
-              "vol_ratio": 1.09,
+              "ret": 0.017451,
+              "rs": 0.005489,
+              "vol_ratio": 0.3251,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.028,
-              "rs": 0.01,
-              "vol_ratio": 1.09,
+              "ret": 0.036788,
+              "rs": 0.007461,
+              "vol_ratio": 0.3251,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.052,
-              "rs": 0.016,
-              "vol_ratio": 1.09,
+              "ret": 0.041178,
+              "rs": 0.008347,
+              "vol_ratio": 0.3251,
               "signal": "NONE"
             }
           }
@@ -679,34 +680,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.5,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.62,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.4762,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.004,
-              "rs": -0.008,
-              "vol_ratio": 0.86,
+              "ret": 0.011873,
+              "rs": 0.003989,
+              "vol_ratio": 0.4218,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.001,
-              "rs": -0.012,
-              "vol_ratio": 0.86,
+              "ret": 0.027993,
+              "rs": 0.016031,
+              "vol_ratio": 0.4218,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.003,
-              "rs": -0.015,
-              "vol_ratio": 0.86,
+              "ret": 0.021715,
+              "rs": -0.007612,
+              "vol_ratio": 0.4218,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.01,
-              "rs": -0.026,
-              "vol_ratio": 0.86,
+              "ret": 0.029868,
+              "rs": -0.002963,
+              "vol_ratio": 0.4218,
               "signal": "NONE"
             }
           }
@@ -720,34 +721,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.5,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.38,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.5403,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.006,
-              "rs": -0.01,
-              "vol_ratio": 0.92,
+              "ret": 0.007843,
+              "rs": -4.1e-05,
+              "vol_ratio": 0.3034,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.005,
-              "rs": -0.016,
-              "vol_ratio": 0.92,
+              "ret": 0.019841,
+              "rs": 0.007879,
+              "vol_ratio": 0.3034,
               "signal": "NONE"
             },
             "5D": {
-              "ret": -0.002,
-              "rs": -0.02,
-              "vol_ratio": 0.92,
+              "ret": 0.022706,
+              "rs": -0.006621,
+              "vol_ratio": 0.3034,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.006,
-              "rs": -0.03,
-              "vol_ratio": 0.92,
+              "ret": 0.001834,
+              "rs": -0.030997,
+              "vol_ratio": 0.3034,
               "signal": "NONE"
             }
           }
@@ -761,34 +762,34 @@
           "sign": 1.0,
           "weight": 0.6,
           "th": 1.2,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.85,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.8486,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": 0.006,
-              "rs": 0.002,
-              "vol_ratio": 1.08,
+              "ret": 0.010447,
+              "rs": 0.002563,
+              "vol_ratio": 0.3049,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.015,
-              "rs": 0.004,
-              "vol_ratio": 1.08,
+              "ret": 0.020928,
+              "rs": 0.008966,
+              "vol_ratio": 0.3049,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.024,
-              "rs": 0.006,
-              "vol_ratio": 1.08,
+              "ret": 0.034101,
+              "rs": 0.004774,
+              "vol_ratio": 0.3049,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.045,
-              "rs": 0.009,
-              "vol_ratio": 1.08,
+              "ret": -0.007255,
+              "rs": -0.040086,
+              "vol_ratio": 0.3049,
               "signal": "NONE"
             }
           }
@@ -802,34 +803,34 @@
           "sign": 1.0,
           "weight": 0.8,
           "th": 1.2,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.83,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.8239,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": 0.012,
-              "rs": 0.008,
-              "vol_ratio": 1.48,
+              "ret": -0.006708,
+              "rs": -0.014592,
+              "vol_ratio": 0.4604,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.027,
-              "rs": 0.016,
-              "vol_ratio": 1.48,
+              "ret": -0.037087,
+              "rs": -0.049049,
+              "vol_ratio": 0.4604,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.043,
-              "rs": 0.025,
-              "vol_ratio": 1.48,
+              "ret": -0.041919,
+              "rs": -0.071246,
+              "vol_ratio": 0.4604,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.079,
-              "rs": 0.043,
-              "vol_ratio": 1.48,
+              "ret": 0.061994,
+              "rs": 0.029163,
+              "vol_ratio": 0.4604,
               "signal": "NONE"
             }
           }
@@ -843,34 +844,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.2,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": -0.12,
-          "corr_source": "hint_seed",
+          "corr_spy": 0.3704,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": 0.007,
-              "rs": 0.003,
-              "vol_ratio": 1.15,
+              "ret": 0.003411,
+              "rs": -0.004473,
+              "vol_ratio": 0.3209,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.015,
-              "rs": 0.004,
-              "vol_ratio": 1.15,
+              "ret": 0.003471,
+              "rs": -0.008491,
+              "vol_ratio": 0.3209,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.023,
-              "rs": 0.005,
-              "vol_ratio": 1.15,
+              "ret": -0.0199,
+              "rs": -0.049227,
+              "vol_ratio": 0.3209,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.044,
-              "rs": 0.008,
-              "vol_ratio": 1.15,
+              "ret": 0.015239,
+              "rs": -0.017592,
+              "vol_ratio": 0.3209,
               "signal": "NONE"
             }
           }
@@ -884,34 +885,34 @@
           "sign": -1.0,
           "weight": 1.0,
           "th": 1.2,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": -0.96,
-          "corr_source": "hint_seed",
+          "corr_spy": -0.9859,
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.004,
-              "rs": -0.008,
-              "vol_ratio": 1.03,
+              "ret": 0.006293,
+              "rs": -0.014177,
+              "vol_ratio": 0.6533,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.011,
-              "rs": -0.022,
-              "vol_ratio": 1.03,
+              "ret": 0.019515,
+              "rs": -0.031477,
+              "vol_ratio": 0.6533,
               "signal": "NONE"
             },
             "5D": {
-              "ret": -0.018,
-              "rs": -0.036,
-              "vol_ratio": 1.03,
+              "ret": 0.038841,
+              "rs": -0.068168,
+              "vol_ratio": 0.6533,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.035,
-              "rs": -0.071,
-              "vol_ratio": 1.03,
+              "ret": 0.040509,
+              "rs": -0.07334,
+              "vol_ratio": 0.6533,
               "signal": "NONE"
             }
           }
@@ -925,34 +926,34 @@
           "sign": 1.0,
           "weight": 0.5,
           "th": 1.2,
-          "as_of": "2026-12-25",
+          "as_of": "2026-12-24",
           "lag_bdays": 0,
           "flags": [],
           "corr_spy": 1.0,
-          "corr_source": "seed_benchmark",
+          "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": 0.004,
+              "ret": 0.007884,
               "rs": 0.0,
-              "vol_ratio": 1.05,
+              "vol_ratio": 0.5138,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.011,
+              "ret": 0.011962,
               "rs": 0.0,
-              "vol_ratio": 1.05,
+              "vol_ratio": 0.5138,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.018,
+              "ret": 0.029327,
               "rs": 0.0,
-              "vol_ratio": 1.05,
+              "vol_ratio": 0.5138,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.036,
+              "ret": 0.032831,
               "rs": 0.0,
-              "vol_ratio": 1.05,
+              "vol_ratio": 0.5138,
               "signal": "NONE"
             }
           }
