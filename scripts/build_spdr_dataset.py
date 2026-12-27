@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -32,11 +33,34 @@ def _merge_flags(base_flags: list[str], extra_flags: list[str]) -> list[str]:
     return ordered
 
 
+def _safe_sign(raw_sign: Any, default: float = 1.0) -> float:
+    if raw_sign is None or isinstance(raw_sign, bool):
+        return default
+    try:
+        val = float(raw_sign)
+    except (TypeError, ValueError):
+        return default
+    return val if math.isfinite(val) else default
+
+
+def _compute_frame_provisional(
+    missing: bool,
+    latest_is_ffilled: bool,
+    lag_bdays: int | None,
+) -> bool:
+    if missing or latest_is_ffilled:
+        return True
+    if isinstance(lag_bdays, int) and lag_bdays > 0:
+        return True
+    return False
+
+
 def build_dataset(
     config_path: Path,
     output_path: Path,
     *,
     seed_path: Path | None = None,
+    archive_dir: Path | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     config = json.loads(config_path.read_text(encoding="utf-8"))
@@ -51,17 +75,21 @@ def build_dataset(
         str((seed or {}).get("calendar_as_of") or "").strip()
         or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     )
-    archive_dir = REPO_ROOT / "data" / "archive" / "spdr"
+    resolved_archive_dir = archive_dir or (REPO_ROOT / "data" / "archive" / "spdr")
 
     series_map = fetch_us_spdr_series_live(
         items,
         seed,
         benchmark=benchmark,
         calendar_as_of=seed_calendar_as_of,
-        archive_dir=archive_dir,
+        archive_dir=resolved_archive_dir,
     )
-    bench_series = series_map[benchmark]
+    bench_series = series_map.get(benchmark)
+    if bench_series is None:
+        raise KeyError(f"Benchmark series missing from fetch result: {benchmark}")
+
     calendar_as_of = bench_series.as_of or seed_calendar_as_of
+    frame_date = calendar_as_of
 
     bench_vol = None if bench_series.missing else compute_vol_ratio(bench_series.volumes)
     bench_horizons = build_horizons_payload(
@@ -80,11 +108,8 @@ def build_dataset(
     bench_flags = _merge_flags(list(bench_freshness["flags"]), bench_extra_flags)
 
     seed_tiles_by_key: dict[tuple[str, str], dict[str, Any]] = {}
-    frame_date = calendar_as_of
-    is_provisional = False
     if seed and isinstance(seed.get("frames"), list) and seed["frames"]:
         latest_seed_frame = seed["frames"][-1]
-        is_provisional = bool(latest_seed_frame.get("is_provisional", False))
         for t in latest_seed_frame.get("tiles") or []:
             jp = str(t.get("jp") or "").strip()
             us = str(t.get("us") or "").strip()
@@ -93,11 +118,18 @@ def build_dataset(
 
     tiles_out: list[dict[str, Any]] = []
     for item in items:
-        jp = str(item["jp"]).strip()
-        us = str(item["us"]).strip()
-        sign = float(item.get("sign", 1.0))
+        jp = str(item.get("jp") or "").strip()
+        us = str(item.get("us") or "").strip()
+        if not jp or not us:
+            raise ValueError(f"Invalid config item missing jp/us: {item}")
+
+        ts = series_map.get(us)
+        if ts is None:
+            raise KeyError(f"Tile series missing from fetch result: {us}")
+
         seed_tile = seed_tiles_by_key.get((jp, us), {})
-        ts = series_map[us]
+        raw_sign = item.get("sign", seed_tile.get("sign", 1.0))
+        sign = _safe_sign(raw_sign, default=1.0)
 
         freshness = evaluate_freshness(ts.lag_bdays, ts.missing)
         extra_flags: list[str] = []
@@ -149,6 +181,12 @@ def build_dataset(
             }
         )
 
+    frame_is_provisional = _compute_frame_provisional(
+        bench_series.missing,
+        bench_series.latest_is_ffilled,
+        bench_series.lag_bdays,
+    )
+
     dataset: dict[str, Any] = {
         "schema_version": "1.0.0",
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -166,7 +204,7 @@ def build_dataset(
         "frames": [
             {
                 "date": frame_date,
-                "is_provisional": is_provisional,
+                "is_provisional": frame_is_provisional,
                 "benchmark": {
                     "ticker": benchmark,
                     "as_of": bench_series.as_of,
@@ -203,6 +241,7 @@ def main() -> int:
     parser.add_argument("--config", type=Path, default=Path("config/pair_mapping_v1.json"))
     parser.add_argument("--output", type=Path, default=Path("data/spdr_dataset_v1.json"))
     parser.add_argument("--seed-dataset", type=Path, default=None)
+    parser.add_argument("--archive-dir", type=Path, default=None)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
@@ -210,6 +249,7 @@ def main() -> int:
         args.config,
         args.output,
         seed_path=args.seed_dataset,
+        archive_dir=args.archive_dir,
         dry_run=args.dry_run,
     )
     print(f"OK: built and validated {args.output}")
