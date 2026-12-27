@@ -14,6 +14,22 @@ on:
         options:
           - "true"
           - "false"
+      enable_yf_fetch:
+        description: "Enable Yahoo Finance live fetch"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+      dry_run:
+        description: "Run build and validation without committing changes"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
 
 permissions:
   contents: write
@@ -27,6 +43,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TZ: America/New_York
+      ENABLE_YF_FETCH: "1"
+      ENABLE_TWELVEDATA_FALLBACK: "0"
 
     steps:
       - name: Checkout repository
@@ -54,13 +72,20 @@ jobs:
       - name: Run SPDR dataset builder (when script exists)
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          ENABLE_YF_FETCH: ${{ inputs.enable_yf_fetch || 'true' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
         run: |
           if [ -f scripts/build_spdr_dataset.py ]; then
             cp data/spdr_dataset_v1.json /tmp/spdr_seed.json
+            EXTRA_ARGS=""
+            if [ "$DRY_RUN" = "true" ]; then
+              EXTRA_ARGS="--dry-run"
+            fi
             python scripts/build_spdr_dataset.py \
               --config config/pair_mapping_v1.json \
               --seed-dataset /tmp/spdr_seed.json \
-              --output data/spdr_dataset_v1.json
+              --output data/spdr_dataset_v1.json \
+              $EXTRA_ARGS
           else
             echo "scripts/build_spdr_dataset.py not found; keeping existing data/spdr_dataset_v1.json"
           fi
@@ -68,11 +93,16 @@ jobs:
       - name: Archive snapshot
         env:
           ARCHIVE_SNAPSHOT: ${{ inputs.archive_snapshot || 'true' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
         run: |
-          if [ "$ARCHIVE_SNAPSHOT" = "true" ]; then
+          if [ "$ARCHIVE_SNAPSHOT" = "true" ] && [ "$DRY_RUN" != "true" ]; then
             python scripts/archive_snapshot.py \
               --input data/spdr_dataset_v1.json \
-              --archive-dir data/archive/spdr
+              --archive-dir data/archive/spdr \
+              --keep-days 90 \
+              --prune-old
+          else
+            echo "Skipping archive snapshot (ARCHIVE_SNAPSHOT=$ARCHIVE_SNAPSHOT, DRY_RUN=$DRY_RUN)"
           fi
 
       - name: Run unit tests (if present)
@@ -87,13 +117,20 @@ jobs:
           fi
 
       - name: Commit and push updated dataset
+        env:
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
         run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry-run enabled; skipping commit and push."
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/spdr_dataset_v1.json data/archive/spdr/index.json data/archive/spdr 2>/dev/null || true
+          git add -A data/spdr_dataset_v1.json data/archive/spdr 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
           fi
           git commit -m "chore(spdr): update spdr_dataset_v1.json and archive index"
+          git pull --rebase --autostash origin main
           git push
