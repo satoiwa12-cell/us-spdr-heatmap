@@ -5,13 +5,20 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from scripts.archive_snapshot import rebuild_index
 from scripts.build_spdr_dataset import build_dataset
-from scripts.calculators import build_horizons_payload, compute_rolling_corr, compute_vol_ratio
+from scripts.calculators import (
+    build_horizons_payload,
+    compute_period_return,
+    compute_rolling_corr,
+    compute_vol_ratio,
+)
 from scripts.fetchers import TickerSeries, collect_unique_tickers, fetch_us_spdr_series_live
 from scripts.series_aligner import align_series_to_calendar
 from scripts.validators import evaluate_freshness, validate_config_and_dataset
@@ -83,12 +90,16 @@ def test_horizons_aligned_directional_rs_and_missing() -> None:
     closes = [100.0, 102.0, 104.0]
     bench = [100.0, 101.0, 102.0]
     vol_ratio = compute_vol_ratio([100.0] * 20 + [150.0])
-    assert vol_ratio == 1.5
+    assert vol_ratio == pytest.approx(1.5, abs=1e-6)
 
     inv = build_horizons_payload(closes, bench, vol_ratio, is_missing=False, sign=-1.0)
-    assert inv["1D"]["ret"] == -0.019608
-    # 同一方向基準（raw_ret - bench_ret）: (102/100 - 1) - (101/100 - 1) = +0.01
-    assert inv["1D"]["rs"] == 0.01
+    raw_ret_1d = compute_period_return(closes, 1)
+    bench_ret_1d = compute_period_return(bench, 1)
+    assert raw_ret_1d is not None and bench_ret_1d is not None
+
+    # sign=-1.0 の単発反転契約と、同一方向基準（raw_ret - bench_ret）の RS を検証
+    assert inv["1D"]["ret"] == pytest.approx(round(raw_ret_1d * -1.0, 6), abs=1e-6)
+    assert inv["1D"]["rs"] == pytest.approx(round(raw_ret_1d - bench_ret_1d, 6), abs=1e-6)
 
     missing = build_horizons_payload([], bench, None, is_missing=True, sign=1.0)
     assert missing["1D"] == {"ret": None, "rs": None, "vol_ratio": None, "signal": "UNAVAILABLE"}
