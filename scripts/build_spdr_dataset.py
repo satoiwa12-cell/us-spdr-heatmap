@@ -14,7 +14,7 @@ if str(REPO_ROOT) not in sys.path:
 from scripts.calculators import build_horizons_payload, compute_rolling_corr, compute_vol_ratio
 from scripts.fetchers import (
     fetch_fred_context_live,
-    fetch_us_spdr_series_from_seed,
+    fetch_us_spdr_series_live,
     load_seed_dataset,
 )
 from scripts.validators import (
@@ -30,6 +30,7 @@ def build_dataset(
     output_path: Path,
     *,
     seed_path: Path | None = None,
+    archive_dir: Path | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     config = json.loads(config_path.read_text(encoding="utf-8"))
@@ -45,11 +46,14 @@ def build_dataset(
         or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     )
 
-    series_map = fetch_us_spdr_series_from_seed(
+    effective_archive_dir = archive_dir if archive_dir is not None else (REPO_ROOT / "data" / "archive" / "spdr")
+
+    series_map = fetch_us_spdr_series_live(
         items,
         seed,
         benchmark=benchmark,
         calendar_as_of=calendar_as_of,
+        archive_dir=effective_archive_dir,
     )
     bench_series = series_map[benchmark]
     bench_vol = compute_vol_ratio(bench_series.volumes) if not bench_series.missing else None
@@ -61,18 +65,22 @@ def build_dataset(
         sign=1.0,
     )
     bench_freshness = evaluate_freshness(bench_series.lag_bdays, bench_series.missing)
-    bench_flags = sorted(set((bench_series.lag_bdays is not None and bench_freshness["flags"]) or bench_freshness["flags"]))
+    bench_flags = list(bench_freshness["flags"])
 
     seed_tiles_by_jp: dict[str, dict[str, Any]] = {}
     frame_date = calendar_as_of
-    is_provisional = False
+    is_provisional = bool(bench_series.is_provisional)
     if seed and isinstance(seed.get("frames"), list) and seed["frames"]:
         latest_seed_frame = seed["frames"][-1]
         frame_date = str(latest_seed_frame.get("date") or calendar_as_of)
-        is_provisional = bool(latest_seed_frame.get("is_provisional", False))
+        is_provisional = bool(latest_seed_frame.get("is_provisional", False)) or bool(bench_series.is_provisional)
         for t in latest_seed_frame.get("tiles") or []:
             if t.get("jp"):
                 seed_tiles_by_jp[str(t["jp"])] = t
+
+    if not bench_series.missing and bench_series.as_of:
+        frame_date = bench_series.as_of
+        calendar_as_of = bench_series.as_of
 
     tiles_out: list[dict[str, Any]] = []
     for item in items:
@@ -92,7 +100,7 @@ def build_dataset(
             seed_vol = (seed_tile["horizons"].get("1D") or {}).get("vol_ratio")
             if isinstance(seed_vol, (int, float)):
                 vol_ratio = float(seed_vol)
-                
+
         effective_build_sign = 1.0 if ts.seed_ret_is_signed else sign
         horizons_payload = build_horizons_payload(
             ts.closes,
@@ -102,7 +110,7 @@ def build_dataset(
             sign=effective_build_sign,
         )
 
-        # シード由来の多期間リターンがある場合は接続性試験用に補完（MISSING時は厳格にNone維持）
+        # 実系列が短く 3D/5D/20D が None の場合のみシードから補完（MISSING時は厳格に None 維持）
         if not ts.missing and isinstance(seed_tile.get("horizons"), dict):
             for h in HORIZONS:
                 seed_h = seed_tile["horizons"].get(h) or {}
@@ -112,7 +120,7 @@ def build_dataset(
                     horizons_payload[h]["rs"] = seed_h.get("rs")
                 if horizons_payload[h]["vol_ratio"] is None and isinstance(seed_h.get("vol_ratio"), (int, float)):
                     horizons_payload[h]["vol_ratio"] = seed_h.get("vol_ratio")
-                if isinstance(seed_h.get("signal"), str):
+                if isinstance(seed_h.get("signal"), str) and horizons_payload[h]["signal"] == "NONE":
                     horizons_payload[h]["signal"] = seed_h.get("signal")
 
         corr_spy = None if ts.missing else compute_rolling_corr(ts.closes, bench_series.closes, window=20)
@@ -130,7 +138,7 @@ def build_dataset(
                 "weight": item.get("weight", seed_tile.get("weight", 1.0)),
                 "th": item.get("th", seed_tile.get("th", 1.2)),
                 "as_of": ts.as_of or frame_date,
-                "lag_bdays": ts.lag_bdays if ts.lag_bdays is not None else 0,
+                "lag_bdays": ts.lag_bdays,
                 "flags": tile_flags,
                 "corr_spy": corr_spy,
                 "corr_source": "rolling_20d" if (not ts.missing and len(ts.closes) >= 21) else ts.corr_source,
@@ -158,7 +166,7 @@ def build_dataset(
                 "benchmark": {
                     "ticker": benchmark,
                     "as_of": bench_series.as_of or frame_date,
-                    "lag_bdays": bench_series.lag_bdays if bench_series.lag_bdays is not None else 0,
+                    "lag_bdays": bench_series.lag_bdays,
                     "flags": bench_flags,
                     "corr_spy": 1.0,
                     "horizons": bench_horizons,
@@ -191,6 +199,7 @@ def main() -> int:
     parser.add_argument("--config", type=Path, default=Path("config/pair_mapping_v1.json"))
     parser.add_argument("--output", type=Path, default=Path("data/spdr_dataset_v1.json"))
     parser.add_argument("--seed-dataset", type=Path, default=None)
+    parser.add_argument("--archive-dir", type=Path, default=None)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
@@ -198,6 +207,7 @@ def main() -> int:
         args.config,
         args.output,
         seed_path=args.seed_dataset,
+        archive_dir=args.archive_dir,
         dry_run=args.dry_run,
     )
     print(f"OK: built and validated {args.output}")
