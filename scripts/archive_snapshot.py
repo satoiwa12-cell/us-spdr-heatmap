@@ -25,8 +25,13 @@ def _extract_date(dataset: dict[str, Any], fallback_path: Path | None = None) ->
     return "unknown"
 
 
-def rebuild_index(archive_dir: Path, keep_days: int = 90) -> dict[str, Any]:
-    entries: list[dict[str, Any]] = []
+def rebuild_index(
+    archive_dir: Path,
+    keep_days: int = 90,
+    *,
+    prune_old: bool = True,
+) -> dict[str, Any]:
+    all_entries: list[dict[str, Any]] = []
     for path in sorted(archive_dir.glob("*.json")):
         if path.name == "index.json":
             continue
@@ -40,21 +45,37 @@ def rebuild_index(archive_dir: Path, keep_days: int = 90) -> dict[str, Any]:
             continue
         frames = payload.get("frames") if isinstance(payload, dict) else None
         is_prov = bool(frames[-1].get("is_provisional")) if isinstance(frames, list) and frames else False
-        entries.append({
+        all_entries.append({
             "date": date_str,
             "file": path.name,
             "is_provisional": is_prov,
         })
 
-    entries.sort(key=lambda x: x["date"])
-    if keep_days > 0 and len(entries) > keep_days:
-        entries = entries[-keep_days:]
+    all_entries.sort(key=lambda x: x["date"])
+    if keep_days > 0 and len(all_entries) > keep_days:
+        kept_entries = all_entries[-keep_days:]
+        expired_entries = all_entries[:-keep_days]
+    else:
+        kept_entries = all_entries
+        expired_entries = []
+
+    if prune_old and expired_entries:
+        kept_files = {e["file"] for e in kept_entries}
+        for expired in expired_entries:
+            fname = expired.get("file")
+            if not fname or fname in kept_files:
+                continue
+            target = archive_dir / fname
+            if target.name == "index.json" or not DATE_FILE_RE.match(target.name):
+                continue
+            if target.exists():
+                target.unlink()
 
     index_payload = {
         "schema_version": "1.0.0",
-        "count": len(entries),
-        "dates": [e["date"] for e in entries],
-        "entries": entries,
+        "count": len(kept_entries),
+        "dates": [e["date"] for e in kept_entries],
+        "entries": kept_entries,
     }
     index_path = archive_dir / "index.json"
     index_path.write_text(json.dumps(index_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -66,6 +87,12 @@ def main() -> None:
     parser.add_argument("--input", required=True, type=Path)
     parser.add_argument("--archive-dir", required=True, type=Path)
     parser.add_argument("--keep-days", type=int, default=90)
+    parser.add_argument(
+        "--prune-old",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Delete YYYY-MM-DD.json snapshots outside keep-days window (default: true)",
+    )
     args = parser.parse_args()
 
     dataset = json.loads(args.input.read_text(encoding="utf-8"))
@@ -75,7 +102,7 @@ def main() -> None:
     snap_path = args.archive_dir / f"{date_str}.json"
     snap_path.write_text(json.dumps(dataset, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    rebuild_index(args.archive_dir, keep_days=args.keep_days)
+    rebuild_index(args.archive_dir, keep_days=args.keep_days, prune_old=args.prune_old)
     print(f"Archived {snap_path} and updated {args.archive_dir / 'index.json'}")
 
 
