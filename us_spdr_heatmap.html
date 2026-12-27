@@ -552,31 +552,31 @@
     };
 
     const ITEMS = [
-      { band: "topOuter", us: "XME", jp: "1623.T", name: "鉄鋼非鉄", src: "PX", corr: 0.72, th: 1.5 },
-      { band: "topOuter", us: "XLB", jp: "1620.T", name: "素材化学", src: "PX", corr: 0.69, th: 1.5 },
-      { band: "topOuter", us: "XHB", jp: "1619.T", name: "建設資材", src: "PX", corr: 0.64, th: 1.5 },
-      { band: "topOuter", us: "XLE", jp: "1618.T", name: "エネルギー", src: "PX", corr: 0.58, th: 1.5 },
+      { band: "topOuter", us: "XME", jp: "1623.T", name: "鉄鋼非鉄", src: "PX", corr: null, th: 1.5 },
+      { band: "topOuter", us: "XLB", jp: "1620.T", name: "素材化学", src: "PX", corr: null, th: 1.5 },
+      { band: "topOuter", us: "XHB", jp: "1619.T", name: "建設資材", src: "PX", corr: null, th: 1.5 },
+      { band: "topOuter", us: "XLE", jp: "1618.T", name: "エネルギー", src: "PX", corr: null, th: 1.5 },
 
-      { band: "topInner", us: "XLK", jp: "1625.T", name: "電機精密", src: "ETF", corr: 0.91, th: 1.2 },
-      { band: "topInner", us: "JPN", jp: "1629.T", name: "商社卸売", src: "ETF", corr: 0.86, th: 1.2 },
-      { band: "topInner", us: "XLI", jp: "1624.T", name: "機械", src: "PX", corr: 0.83, th: 1.5 },
-      { band: "topInner", us: "CARZ", jp: "1622.T", name: "自動車", src: "PX", corr: 0.80, th: 1.5 },
+      { band: "topInner", us: "XLK", jp: "1625.T", name: "電機精密", src: "ETF", corr: null, th: 1.2 },
+      { band: "topInner", us: "JPN", jp: "1629.T", name: "商社卸売", src: "ETF", corr: null, th: 1.2 },
+      { band: "topInner", us: "XLI", jp: "1624.T", name: "機械", src: "PX", corr: null, th: 1.5 },
+      { band: "topInner", us: "CARZ", jp: "1622.T", name: "自動車", src: "PX", corr: null, th: 1.5 },
 
-      { band: "bottomInner", us: "KBE", jp: "1615.T", name: "銀行", src: "ETF", corr: 0.71, th: 1.2 },
-      { band: "bottomInner", us: "XLF", jp: "1632.T", name: "金融除銀", src: "ETF", corr: 0.67, th: 1.2 },
-      { band: "bottomInner", us: "XLC", jp: "1626.T", name: "情報通信", src: "ETF", corr: 0.63, th: 1.2 },
-      { band: "bottomInner", us: "XLP", jp: "1617.T", name: "食品", src: "ETF", corr: 0.56, th: 1.2 },
-      { band: "bottomInner", us: "XLV", jp: "1621.T", name: "医薬品", src: "ETF", corr: 0.48, th: 1.2 },
-      { band: "bottomInner", us: "XRT", jp: "1630.T", name: "小売", src: "PX", corr: 0.42, th: 1.5 },
-      { band: "bottomInner", us: "XLI", jp: "1628.T", name: "運輸物流", src: "PX", corr: 0.46, th: 1.5 },
-      { band: "bottomInner", us: "XLRE", jp: "1633.T", name: "不動産", src: "PX", corr: 0.42, th: 1.5 },
+      { band: "bottomInner", us: "KBE", jp: "1615.T", name: "銀行", src: "ETF", corr: null, th: 1.2 },
+      { band: "bottomInner", us: "XLF", jp: "1632.T", name: "金融除銀", src: "ETF", corr: null, th: 1.2 },
+      { band: "bottomInner", us: "XLC", jp: "1626.T", name: "情報通信", src: "ETF", corr: null, th: 1.2 },
+      { band: "bottomInner", us: "XLP", jp: "1617.T", name: "食品", src: "ETF", corr: null, th: 1.2 },
+      { band: "bottomInner", us: "XLV", jp: "1621.T", name: "医薬品", src: "ETF", corr: null, th: 1.2 },
+      { band: "bottomInner", us: "XRT", jp: "1630.T", name: "小売", src: "PX", corr: null, th: 1.5 },
+      { band: "bottomInner", us: "XLI", jp: "1628.T", name: "運輸物流", src: "PX", corr: null, th: 1.5 },
+      { band: "bottomInner", us: "XLRE", jp: "1633.T", name: "不動産", src: "PX", corr: null, th: 1.5 },
 
-      { band: "bottomOuter", us: "XLU", jp: "1627.T", name: "電力ガス", src: "PX", corr: 0.34, th: 1.5 },
-      { band: "bottomOuter", us: "XLF", jp: "1489.T", name: "高配当50", src: "TH", corr: 0.51, th: 1.2 },
-      { band: "bottomOuter", us: "SMH", jp: "200A.T", name: "日経半導", src: "TH", corr: 0.78, th: 1.2 },
-      { band: "bottomOuter", us: "GLD", jp: "1540.T", name: "純金信託", src: "TH", corr: -0.18, th: 1.2 },
-      { band: "bottomOuter", us: "SH", jp: "1357.T", name: "日経ダブルインバース", src: "TH", corr: -0.94, th: 1.2 },
-      { band: "bottomOuter", us: "SPY", jp: "1321.T", name: "N225参考", src: "TH", corr: 0.93, th: 1.2 }
+      { band: "bottomOuter", us: "XLU", jp: "1627.T", name: "電力ガス", src: "PX", corr: null, th: 1.5 },
+      { band: "bottomOuter", us: "XLF", jp: "1489.T", name: "高配当50", src: "TH", corr: null, th: 1.2 },
+      { band: "bottomOuter", us: "SMH", jp: "200A.T", name: "日経半導", src: "TH", corr: null, th: 1.2 },
+      { band: "bottomOuter", us: "GLD", jp: "1540.T", name: "純金信託", src: "TH", corr: null, th: 1.2 },
+      { band: "bottomOuter", us: "SH", jp: "1357.T", name: "日経ダブルインバース", src: "TH", corr: null, th: 1.2 },
+      { band: "bottomOuter", us: "SPY", jp: "1321.T", name: "N225参考", src: "TH", corr: null, th: 1.2 }
     ];
 
     const state = {
@@ -807,54 +807,50 @@
       }
     }
 
-　　 
     function toFiniteOrNull(v) {
-    if (v === null || v === undefined || typeof v === "boolean") return null;
-    const n = typeof v === "number" ? v : Number(v);
-    return Number.isFinite(n) ? n : null;
-   }
+      if (v === null || v === undefined || typeof v === "boolean") return null;
+      const n = typeof v === "number" ? v : Number(v);
+      return Number.isFinite(n) ? n : null;
+    }
 
     function pickHorizon(horizonsObj, horizon) {
       if (!horizonsObj || typeof horizonsObj !== "object") return null;
-      return horizonsObj[horizon] || horizonsObj["1D"] || horizonsObj["5D"] || null;
+      if (!Object.prototype.hasOwnProperty.call(horizonsObj, horizon)) return null;
+      const h = horizonsObj[horizon];
+      return h && typeof h === "object" ? h : null;
     }
 
     function resolveTileMetric(item, frame) {
       const tiles = Array.isArray(frame?.tiles) ? frame.tiles : [];
       const found = tiles.find(t => t.us === item.us && t.jp === item.jp) || tiles.find(t => t.us === item.us);
+      const flags = Array.isArray(found?.flags) ? [...found.flags] : [];
+      const lagRaw = found?.lag_bdays;
+      const lagBdays = toFiniteOrNull(lagRaw);
       const h = pickHorizon(found?.horizons, state.horizon);
-      if (!found || !h) {
-        return {
-          isMissing: true,
-          rs: null,
-          ret: null,
-          vol: null,
-          flags: ["MISSING"],
-          signal: "NONE",
-          asOf: frame?.date || "-",
-          lagBdays: 0,
-          corr: item.corr,
-          th: item.th,
-          src: item.src,
-          name: item.name
-        };
+      const rs = toFiniteOrNull(h?.rs);
+      const ret = toFiniteOrNull(h?.ret);
+      const vol = toFiniteOrNull(h?.vol_ratio);
+
+      const isMissing = !found || !h || flags.includes("MISSING") || (ret === null && rs === null && vol === null);
+      if (isMissing && !flags.includes("MISSING")) flags.push("MISSING");
+      if (!isMissing && lagBdays !== null && lagBdays >= 1 && !flags.includes("STALE")) {
+        flags.push("STALE");
       }
-      const flags = Array.isArray(found.flags) ? [...found.flags] : [];
-      const lagBdays = Number(found.lag_bdays ?? 0);
-      if (lagBdays > 0 && !flags.includes("STALE")) flags.push("STALE");
+
+      const corrVal = toFiniteOrNull(found?.corr_spy);
       return {
-        isMissing: false,
-        rs: typeof h.rs === "number" ? h.rs : null,
-        ret: typeof h.ret === "number" ? h.ret : null,
-        vol: typeof h.vol_ratio === "number" ? h.vol_ratio : null,
+        isMissing,
+        rs: isMissing ? null : rs,
+        ret: isMissing ? null : ret,
+        vol: isMissing ? null : vol,
         flags,
-        signal: h.signal || "NONE",
-        asOf: found.as_of || frame.date,
+        signal: h?.signal || "NONE",
+        asOf: found?.as_of || frame?.date || "-",
         lagBdays,
-        corr: typeof found.corr_spy === "number" ? found.corr_spy : item.corr,
+        corr: corrVal !== null ? corrVal : item.corr,
         th: item.th,
         src: item.src,
-        name: found.name || item.name
+        name: found?.name || item.name
       };
     }
 
@@ -958,12 +954,15 @@
       const bm = frame.benchmark || {};
       const bh = pickHorizon(bm.horizons, state.horizon) || {};
       const bmFlags = Array.isArray(bm.flags) ? [...bm.flags] : [];
-      const bmLag = Number(bm.lag_bdays ?? 0);
-      if (bmLag > 0 && !bmFlags.includes("STALE")) bmFlags.push("STALE");
+      const bmLag = toFiniteOrNull(bm.lag_bdays);
+      const bmRet = toFiniteOrNull(bh.ret);
+      const bmVol = toFiniteOrNull(bh.vol_ratio);
+      const bmMissing = bmRet === null || bmFlags.includes("MISSING");
+      if (!bmMissing && bmLag !== null && bmLag >= 1 && !bmFlags.includes("STALE")) bmFlags.push("STALE");
       const bmMetric = {
-        isMissing: typeof bh.ret !== "number",
-        ret: typeof bh.ret === "number" ? bh.ret : null,
-        vol: typeof bh.vol_ratio === "number" ? bh.vol_ratio : null,
+        isMissing: bmMissing,
+        ret: bmMissing ? null : bmRet,
+        vol: bmMissing ? null : bmVol,
         th: CENTER_DEF.th
       };
       const bmStrength = flowStrength(bmMetric, true);
@@ -976,7 +975,7 @@
           <span class="badges">${bmFlags.map(f => `<span class="badge warn">${escapeHtml(f)}</span>`).join("")}</span>
         </div>
         <div class="center-sub">
-          ${escapeHtml(bm.as_of || frame.date)}${bmLag > 0 ? ` (+${bmLag}d)` : ""} | 騰落 ${fmtPct(bmMetric.ret)} | 比率 ${fmtVol(bmMetric.vol)} | 強度 ${bmMetric.isMissing ? "—" : bmStrength.toFixed(2)}
+          ${escapeHtml(bm.as_of || frame.date)}${bmLag !== null && bmLag > 0 ? ` (+${bmLag}d)` : ""} | 騰落 ${fmtPct(bmMetric.ret)} | 比率 ${fmtVol(bmMetric.vol)} | 強度 ${bmMetric.isMissing ? "—" : bmStrength.toFixed(2)}
         </div>
       `;
 
@@ -993,7 +992,7 @@
           if (m.isMissing) missingCount += 1;
         }
 
-        const corrs = resolved.map(x => Number(x.m.corr)).filter(Number.isFinite);
+        const corrs = resolved.map(x => toFiniteOrNull(x.m.corr)).filter(v => v !== null);
         const subEl = document.getElementById(`sub-${band}`);
         if (subEl) {
           subEl.textContent = corrs.length
@@ -1012,7 +1011,9 @@
             matched ? "" : "hidden-dim"
           ].filter(Boolean).join(" ");
           const flagBadges = m.flags.map(f => `<span class="badge warn">${escapeHtml(f)}</span>`).join("");
-          const footRight = m.lagBdays > 0 ? `+${m.lagBdays}d` : fmtVol(m.vol);
+          const footRight = m.lagBdays !== null && m.lagBdays > 0 ? `+${m.lagBdays}d` : fmtVol(m.vol);
+          const corrNum = toFiniteOrNull(m.corr);
+          const corrText = corrNum !== null ? `c ${corrNum.toFixed(2)}` : "c —";
           return `
             <div class="${cls}" style="background:${bgForStrength(s, m.isMissing)}">
               <div class="tile-row1">
@@ -1024,7 +1025,7 @@
                 <span>Ret ${fmtPct(m.ret)}</span>
               </div>
               <div class="tile-row3">
-                <span>c ${Number(m.corr).toFixed(2)}</span>
+                <span>${escapeHtml(corrText)}</span>
                 <span>${escapeHtml(footRight)}</span>
               </div>
             </div>
