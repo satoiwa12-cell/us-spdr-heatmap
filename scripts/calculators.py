@@ -44,18 +44,18 @@ def compute_rolling_corr(
     series_a: list[float | None],
     series_b: list[float | None],
     window: int = 20,
+    min_pairs: int = 15,
 ) -> float | None:
     n = min(len(series_a), len(series_b))
-    if n < window + 1 or window < 2:
+    if n < 2 or window < 2:
         return None
 
-    returns_a: list[float] = []
-    returns_b: list[float] = []
     start_idx = max(1, n - window)
+    pairs: list[tuple[float, float]] = []
     for i in range(start_idx, n):
         a_prev, a_curr = series_a[i - 1], series_a[i]
         b_prev, b_curr = series_b[i - 1], series_b[i]
-        if not (
+        if (
             is_finite_number(a_prev)
             and is_finite_number(a_curr)
             and is_finite_number(b_prev)
@@ -63,15 +63,16 @@ def compute_rolling_corr(
             and float(a_prev) != 0.0
             and float(b_prev) != 0.0
         ):
-            return None
-        returns_a.append((float(a_curr) / float(a_prev)) - 1.0)
-        returns_b.append((float(b_curr) / float(b_prev)) - 1.0)
+            pairs.append(((float(a_curr) / float(a_prev)) - 1.0, (float(b_curr) / float(b_prev)) - 1.0))
 
-    mean_a = sum(returns_a) / len(returns_a)
-    mean_b = sum(returns_b) / len(returns_b)
-    cov = sum((a - mean_a) * (b - mean_b) for a, b in zip(returns_a, returns_b))
-    var_a = sum((a - mean_a) ** 2 for a in returns_a)
-    var_b = sum((b - mean_b) ** 2 for b in returns_b)
+    if len(pairs) < min_pairs:
+        return None
+
+    mean_a = sum(x for x, _ in pairs) / len(pairs)
+    mean_b = sum(y for _, y in pairs) / len(pairs)
+    cov = sum((x - mean_a) * (y - mean_b) for x, y in pairs)
+    var_a = sum((x - mean_a) ** 2 for x, _ in pairs)
+    var_b = sum((y - mean_b) ** 2 for _, y in pairs)
     denom = math.sqrt(var_a * var_b)
     if denom == 0.0:
         return None
@@ -102,7 +103,7 @@ def build_horizons_payload(
         raw_ret = compute_period_return(asset_closes, steps)
         bench_ret = compute_period_return(bench_closes, steps)
         adj_ret = round(raw_ret * effective_sign, 6) if raw_ret is not None else None
-        rs = round(adj_ret - bench_ret, 6) if (adj_ret is not None and bench_ret is not None) else None
+        rs = round(raw_ret - bench_ret, 6) if (raw_ret is not None and bench_ret is not None) else None
         payload[label] = {
             "ret": adj_ret,
             "rs": rs,
