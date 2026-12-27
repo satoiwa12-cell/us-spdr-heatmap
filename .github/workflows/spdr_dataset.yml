@@ -2,6 +2,7 @@ name: Build and Validate US SPDR Dataset
 
 on:
   schedule:
+    # US引け後（JST 07:30頃を想定したUTC指定。サマータイム差は手動実行または調整で吸収）
     - cron: "30 22 * * 1-5"
   workflow_dispatch:
     inputs:
@@ -89,7 +90,7 @@ jobs:
             python scripts/build_spdr_dataset.py \
               --config config/pair_mapping_v1.json \
               --seed-dataset /tmp/spdr_seed.json \
-              --output /tmp/spdr_dataset_dry.json \
+              --output data/spdr_dataset_v1.json \
               --dry-run
           else
             python scripts/build_spdr_dataset.py \
