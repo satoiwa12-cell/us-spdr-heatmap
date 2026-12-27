@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-27T14:55:53Z",
+  "generated_at": "2026-12-27T15:13:38Z",
   "calendar_as_of": "2026-12-24",
   "timezone": "America/New_York",
   "benchmark_ticker": "SPY",
@@ -270,35 +270,37 @@
           "sign": 1.0,
           "weight": 0.6,
           "th": 1.2,
-          "as_of": "2026-12-25",
-          "lag_bdays": 0,
-          "flags": [],
-          "corr_spy": 0.76,
-          "corr_source": "hint_seed",
+          "as_of": null,
+          "lag_bdays": null,
+          "flags": [
+            "MISSING"
+          ],
+          "corr_spy": null,
+          "corr_source": "missing",
           "horizons": {
             "1D": {
               "ret": null,
               "rs": null,
               "vol_ratio": null,
-              "signal": "NONE"
+              "signal": "UNAVAILABLE"
             },
             "3D": {
               "ret": null,
               "rs": null,
               "vol_ratio": null,
-              "signal": "NONE"
+              "signal": "UNAVAILABLE"
             },
             "5D": {
               "ret": null,
               "rs": null,
               "vol_ratio": null,
-              "signal": "NONE"
+              "signal": "UNAVAILABLE"
             },
             "20D": {
               "ret": null,
               "rs": null,
               "vol_ratio": null,
-              "signal": "NONE"
+              "signal": "UNAVAILABLE"
             }
           }
         },
