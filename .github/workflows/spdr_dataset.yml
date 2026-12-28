@@ -1,18 +1,35 @@
-name: build-and-validate
+name: Build and Validate US SPDR Dataset
 
 on:
   schedule:
-    - cron: "0 22 * * 1-5"
+    # US引け後（JST 07:30頃を想定したUTC指定。サマータイム等は運用基準に合わせる）
+    - cron: "30 22 * * 1-5"
   workflow_dispatch:
     inputs:
+      archive_snapshot:
+        description: "Save daily snapshot under data/archive/spdr"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+      enable_yf_fetch:
+        description: "Enable Yahoo Finance live fetch"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
       dry_run:
         description: "Run without committing changes"
-        type: boolean
-        default: false
-      archive_snapshot:
-        description: "Archive snapshot and update history store"
-        type: boolean
-        default: true
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
 
 permissions:
   contents: write
@@ -36,7 +53,7 @@ jobs:
 
       - name: Run SPDR dataset builder
         env:
-          ENABLE_YF_FETCH: "true"
+          ENABLE_YF_FETCH: ${{ inputs.enable_yf_fetch || 'true' }}
           ENABLE_TWELVEDATA_FALLBACK: "0"
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
@@ -57,7 +74,11 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
         run: |
           if [ "$ARCHIVE_SNAPSHOT" = "true" ] && [ "$DRY_RUN" != "true" ]; then
-            PYTHONPATH=. python -m scripts.archive_snapshot
+            PYTHONPATH=. python scripts/archive_snapshot.py \
+              --input data/spdr_dataset_v1.json \
+              --archive-dir data/archive/spdr \
+              --history-file data/history/spdr/observations.jsonl \
+              --write-history
           else
             echo "Skipping archive snapshot (ARCHIVE_SNAPSHOT=$ARCHIVE_SNAPSHOT, DRY_RUN=$DRY_RUN)"
           fi
