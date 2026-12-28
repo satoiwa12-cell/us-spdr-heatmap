@@ -88,7 +88,7 @@ def _extract_hints_by_us(seed_dataset: dict[str, Any] | None) -> dict[str, float
     return hints
 
 
-def _resolve_history_file(archive_dir: Path | None) -> Path:
+def _resolve_history_file(archive_dir: Path | None) -> Path | None:
     env_path = os.environ.get("SPDR_HISTORY_FILE", "").strip()
     if env_path:
         return Path(env_path)
@@ -96,7 +96,7 @@ def _resolve_history_file(archive_dir: Path | None) -> Path:
         candidate = archive_dir.parent.parent / "history" / "spdr" / "observations.jsonl"
         if candidate.exists():
             return candidate
-    return DEFAULT_HISTORY_FILE
+    return None
 
 
 def _load_history_jsonl_series(
@@ -300,7 +300,7 @@ def fetch_us_spdr_series_live(
     bench_calendar = list(bench_hist.dates) if bench_hist and bench_hist.dates else []
     ref_as_of = (bench_hist.as_of if bench_hist and bench_hist.as_of else None) or calendar_as_of
 
-    resolved_history_file = history_file or _resolve_history_file(archive_dir)
+    resolved_history_file = history_file if history_file is not None else _resolve_history_file(archive_dir)
 
     series_map: dict[str, TickerSeries] = {}
     for ticker in tickers:
@@ -340,16 +340,17 @@ def fetch_us_spdr_series_live(
             )
             continue
 
-        hist_series = _load_history_jsonl_series(
-            resolved_history_file,
-            ticker,
-            benchmark,
-            corr_hint=hint,
-        )
-        if hist_series is not None:
-            hist_series.lag_bdays = _count_business_days_between(hist_series.as_of, ref_as_of)
-            series_map[ticker] = hist_series
-            continue
+        if resolved_history_file is not None:
+            hist_series = _load_history_jsonl_series(
+                resolved_history_file,
+                ticker,
+                benchmark,
+                corr_hint=hint,
+            )
+            if hist_series is not None:
+                hist_series.lag_bdays = _count_business_days_between(hist_series.as_of, ref_as_of)
+                series_map[ticker] = hist_series
+                continue
 
         if archive_dir is not None:
             arch = _load_archive_series(archive_dir, ticker, benchmark, corr_hint=hint)
