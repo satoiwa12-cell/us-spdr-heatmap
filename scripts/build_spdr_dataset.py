@@ -1,6 +1,3 @@
-# scripts/build_spdr_dataset.py
-
-```python
 from __future__ import annotations
 
 import argparse
