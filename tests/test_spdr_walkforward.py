@@ -5,6 +5,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import pytest
+
+pytest.importorskip("numpy")
+pytest.importorskip("pandas")
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -148,4 +153,3 @@ def test_walkforward_inverse_sign_changes_panel_predictions() -> None:
     rep_pos = evaluate_spdr_walkforward(cfg_pos, policy, histories_override=base_histories)
 
     assert rep_inv["lanes"]["5d"]["folds"] != rep_pos["lanes"]["5d"]["folds"]
-
