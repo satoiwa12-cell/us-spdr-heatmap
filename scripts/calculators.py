@@ -10,9 +10,22 @@ HORIZONS: dict[str, int] = {
     "20D": 20,
 }
 
+HORIZON_SOURCE_POLICY: dict[str, dict[str, Any]] = {
+    "1D": {"preferred": ("live_yf", "archive_raw"), "min_obs": 2, "allow_seed_fallback": False},
+    "3D": {"preferred": ("live_yf", "archive_raw"), "min_obs": 4, "allow_seed_fallback": False},
+    "5D": {"preferred": ("live_yf", "archive_raw"), "min_obs": 6, "allow_seed_fallback": False},
+    "20D": {"preferred": ("live_yf", "archive_raw"), "min_obs": 21, "allow_seed_fallback": False},
+}
+
 
 def is_finite_number(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value))
+
+
+def normalize_sign(sign: Any, default: float = 1.0) -> float:
+    if not is_finite_number(sign):
+        return -1.0 if default < 0 else 1.0
+    return -1.0 if float(sign) < 0 else 1.0
 
 
 def compute_period_return(closes: list[float | None], steps: int) -> float | None:
@@ -31,7 +44,7 @@ def compute_vol_ratio(volumes: list[float | None], window: int = 20) -> float | 
     latest = volumes[-1]
     if not is_finite_number(latest):
         return None
-    hist = [float(v) for v in volumes[-(window + 1):-1] if is_finite_number(v) and float(v) > 0.0]
+    hist = [float(v) for v in volumes[-(window + 1) : -1] if is_finite_number(v) and float(v) > 0.0]
     if not hist:
         return None
     avg = sum(hist) / len(hist)
@@ -79,6 +92,23 @@ def compute_rolling_corr(
     return round(cov / denom, 4)
 
 
+def compute_rs_safe(
+    ret: float | None,
+    bm_ret: float | None,
+    bm_status: str = "OK",
+    *,
+    allow_carry_audit: bool = False,
+    bm_carry_ret: float | None = None,
+) -> tuple[float | None, str]:
+    if not is_finite_number(ret):
+        return None, "MISSING_RET"
+    if bm_status == "OK" and is_finite_number(bm_ret):
+        return round(float(ret) - float(bm_ret), 6), "BM_EXACT"
+    if allow_carry_audit and is_finite_number(bm_carry_ret):
+        return None, "BM_CARRY_AUDIT_ONLY"
+    return None, f"BM_{bm_status}"
+
+
 def build_horizons_payload(
     asset_closes: list[float | None],
     bench_closes: list[float | None],
@@ -86,28 +116,50 @@ def build_horizons_payload(
     *,
     is_missing: bool,
     sign: float = 1.0,
+    ret_space: str = "raw_price",
+    bench_missing: bool = False,
 ) -> dict[str, dict[str, Any]]:
     payload: dict[str, dict[str, Any]] = {}
-    effective_sign = -1.0 if is_finite_number(sign) and float(sign) < 0 else 1.0
+    effective_sign = normalize_sign(sign, default=1.0)
+    is_synthetic_seed = ret_space == "archive_seed"
 
     for label, steps in HORIZONS.items():
         if is_missing:
             payload[label] = {
                 "ret": None,
                 "rs": None,
+                "raw_rs": None,
                 "vol_ratio": None,
+                "source_space": "missing",
+                "rs_status": "MISSING_ASSET",
                 "signal": "UNAVAILABLE",
             }
             continue
 
         raw_ret = compute_period_return(asset_closes, steps)
-        bench_ret = compute_period_return(bench_closes, steps)
-        adj_ret = round(raw_ret * effective_sign, 6) if raw_ret is not None else None
-        rs = round(raw_ret - bench_ret, 6) if (raw_ret is not None and bench_ret is not None) else None
+        bench_ret = None if bench_missing else compute_period_return(bench_closes, steps)
+        adj_ret = round(float(raw_ret) * effective_sign, 6) if is_finite_number(raw_ret) else None
+
+        # Directional RS aligns with signed asset return vs benchmark return.
+        bm_status = "MISSING" if not is_finite_number(bench_ret) else "OK"
+        rs, rs_status = compute_rs_safe(adj_ret, bench_ret, bm_status)
+        raw_rs, _ = compute_rs_safe(raw_ret, bench_ret, bm_status)
+
+        # Guard longer horizons when only synthetic seed series exist.
+        if is_synthetic_seed and steps > 1:
+            signal_state = "OBSERVE_ONLY_SEED"
+        elif adj_ret is None:
+            signal_state = "INSUFFICIENT_HISTORY"
+        else:
+            signal_state = "NONE"
+
         payload[label] = {
             "ret": adj_ret,
             "rs": rs,
+            "raw_rs": raw_rs,
             "vol_ratio": vol_ratio,
-            "signal": "NONE",
+            "source_space": ret_space,
+            "rs_status": rs_status,
+            "signal": signal_state,
         }
     return payload
