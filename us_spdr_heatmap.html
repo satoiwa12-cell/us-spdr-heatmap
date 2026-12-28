@@ -534,6 +534,48 @@
     </div>
   </div>
 
+  <section class="wrap" id="spdr-wf-section" style="padding-top:0;">
+    <details id="spdr-wf-details" style="background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+      <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;">
+        <span>▼ 4レーン観測レーン（最下部・標準折りたたみ）</span>
+        <span class="mode-badge" id="spdr-wf-primary-badge">未同期</span>
+      </summary>
+
+      <div id="spdr-wf-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
+
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:10px;font-size:11px;color:var(--muted);">
+        <div>基準: <strong id="spdr-wf-bm" style="color:var(--text);">SPY</strong></div>
+        <div>除外: <strong id="spdr-wf-excluded" style="color:var(--text);">-</strong></div>
+        <div>期間: <strong id="spdr-wf-range" style="color:var(--text);">-</strong></div>
+        <div>更新: <strong id="spdr-wf-updated" style="color:var(--text);">-</strong></div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--border);margin:10px 0;" />
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="btn" id="spdr-dispatch-v1-btn" type="button">v1更新（本番）</button>
+        <button class="btn" id="spdr-dispatch-wf-btn" type="button">4レーン同期（観測）</button>
+        <button class="btn" id="spdr-wf-reload-btn" type="button">サマリー再読込</button>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+        <input
+          class="search-input"
+          id="spdr-pat-input"
+          type="password"
+          autocomplete="off"
+          placeholder="Fine-grained PAT (github_pat_...)"
+        />
+        <button class="btn" id="spdr-pat-save-btn" type="button">PAT保存</button>
+        <button class="btn" id="spdr-pat-clear-btn" type="button">PAT削除</button>
+      </div>
+
+      <div id="spdr-wf-status-msg" style="margin-top:8px;font-size:11px;color:var(--muted);word-break:break-word;">
+        PAT未保存（localStorage）。表示のみはPAT不要です。
+      </div>
+    </details>
+  </section>
+
   <script>
     const DATASET_URL = "./data/spdr_dataset_v1.json";
     const ARCHIVE_INDEX_URL = "./data/archive/spdr/index.json";
@@ -1179,6 +1221,163 @@
       state.errorReason = res.errorReason;
       state.idx = Math.max(0, (res.dataset?.frames?.length || 1) - 1);
       render();
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const OWNER = "satoiwa12-cell";
+      const REPO = "us-spdr-heatmap";
+      const REF = "main";
+      const PAT_KEY = "us_spdr_gh_pat_v1";
+      const SUMMARY_URL = "./data/spdr_walkforward_summary.json";
+
+      const WORKFLOWS = {
+        v1: {
+          file: "spdr_dataset.yml",
+          inputs: { archive_snapshot: "true", enable_yf_fetch: "true", dry_run: "false" }
+        },
+        wf: {
+          file: "spdr_walkforward.yml",
+          inputs: {
+            horizons: "1,3,5,20",
+            range: "6mo",
+            exclude_tickers: "JPN",
+            enable_yf: "true",
+            publish_summary: "true"
+          }
+        }
+      };
+
+      const elPrimary = document.getElementById("spdr-wf-primary-badge");
+      const elChips = document.getElementById("spdr-wf-chips");
+      const elBm = document.getElementById("spdr-wf-bm");
+      const elExcluded = document.getElementById("spdr-wf-excluded");
+      const elRange = document.getElementById("spdr-wf-range");
+      const elUpdated = document.getElementById("spdr-wf-updated");
+      const elMsg = document.getElementById("spdr-wf-status-msg");
+      const elPat = document.getElementById("spdr-pat-input");
+
+      function setMsg(text, isErr = false) {
+        if (!elMsg) return;
+        elMsg.textContent = text;
+        elMsg.className = isErr ? "err-note" : "";
+      }
+
+      function syncPatUi() {
+        const saved = (localStorage.getItem(PAT_KEY) || "").trim();
+        if (elPat) {
+          elPat.placeholder = saved ? "PAT保存済み（再入力で上書き）" : "Fine-grained PAT (github_pat_...)";
+        }
+        if (saved) {
+          setMsg(`PAT保存済み（localStorage / ${OWNER}/${REPO}@${REF}）。v1更新 / 4レーン同期を実行できます。`);
+        } else {
+          setMsg("PAT未保存（localStorage）。表示のみはPAT不要です。");
+        }
+      }
+
+      function renderSummary(data) {
+        const lanes = data?.lanes || {};
+        const rec = data?.recommended_primary_lane || "";
+        const recLane = lanes[rec];
+        elPrimary.textContent = recLane ? `${rec.toUpperCase()} [${recLane.status}]` : "未同期";
+
+        elBm.textContent = data?.benchmark || "SPY";
+        elExcluded.textContent = Array.isArray(data?.excluded) && data.excluded.length ? data.excluded.join(", ") : "-";
+        const rng = Array.isArray(data?.date_range) ? data.date_range : [];
+        elRange.textContent = rng.length === 2 ? `${rng[0] || "-"}〜${rng[1] || "-"}` : "-";
+        elUpdated.textContent = data?.generated_at_utc || "-";
+
+        elChips.innerHTML = "";
+        for (const k of ["1d", "3d", "5d", "20d"]) {
+          const lane = lanes[k] || {};
+          const st = lane.status || "INSUFFICIENT_DATA";
+          const corr = typeof lane.corr === "number" ? lane.corr.toFixed(2) : "-";
+          const hit = typeof lane.hit_rate === "number" ? `${(lane.hit_rate * 100).toFixed(1)}%` : "-";
+          const isPrimary = k === rec && st === "PRIMARY_OBSERVE";
+
+          const chip = document.createElement("span");
+          chip.textContent = `${k.toUpperCase()} [${st}] c=${corr} hit=${hit}`;
+          chip.style.cssText = [
+            "font-size:11px",
+            "padding:3px 8px",
+            "border-radius:999px",
+            "border:1px solid",
+            isPrimary
+              ? "border-color:var(--buy);background:rgba(34,197,94,0.18);color:#bbf7d0;font-weight:700;"
+              : "border-color:var(--border);background:var(--panel-2);color:var(--text);"
+          ].join(";");
+          elChips.appendChild(chip);
+        }
+      }
+
+      async function loadSummary() {
+        try {
+          const res = await fetch(`${SUMMARY_URL}?t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          renderSummary(await res.json());
+        } catch (err) {
+          elPrimary.textContent = "未同期";
+          elChips.innerHTML = `<span style="font-size:11px;color:var(--muted);">spdr_walkforward_summary.json を読み込めません。</span>`;
+          setMsg(`サマリー読込失敗: ${err.message}`, true);
+        }
+      }
+
+      async function dispatch(kind, label) {
+        const pat = (localStorage.getItem(PAT_KEY) || "").trim();
+        if (!pat) {
+          setMsg("先に Fine-grained PAT を保存してください（Actions: Read and write）。", true);
+          return;
+        }
+        const wf = WORKFLOWS[kind];
+        const url = `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${encodeURIComponent(wf.file)}/dispatches`;
+        const now = new Date().toTimeString().slice(0, 8);
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": `Bearer ${pat}`,
+              "X-GitHub-Api-Version": "2022-11-28",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ ref: REF, inputs: wf.inputs })
+          });
+          if (res.status === 204) {
+            setMsg(`${label} 起動済み（HTTP 204 / ${now}）。Actions完了後に「再読込」を押してください。`);
+          } else {
+            const txt = await res.text().catch(() => "");
+            setMsg(`${label} 起動失敗（HTTP ${res.status}）。${txt.slice(0, 180)}`, true);
+          }
+        } catch (err) {
+          setMsg(`${label} 通信エラー: ${err.message}`, true);
+        }
+      }
+
+      document.getElementById("spdr-pat-save-btn")?.addEventListener("click", () => {
+        const v = (elPat?.value || "").trim();
+        if (!v) {
+          setMsg("保存するPATを入力してください。", true);
+          return;
+        }
+        localStorage.setItem(PAT_KEY, v);
+        if (elPat) elPat.value = "";
+        syncPatUi();
+      });
+
+      document.getElementById("spdr-pat-clear-btn")?.addEventListener("click", () => {
+        localStorage.removeItem(PAT_KEY);
+        if (elPat) elPat.value = "";
+        syncPatUi();
+      });
+
+      document.getElementById("spdr-dispatch-v1-btn")?.addEventListener("click", () => dispatch("v1", "v1更新（本番）"));
+      document.getElementById("spdr-dispatch-wf-btn")?.addEventListener("click", () => dispatch("wf", "4レーン同期（観測）"));
+      document.getElementById("spdr-wf-reload-btn")?.addEventListener("click", loadSummary);
+      document.getElementById("btnReload")?.addEventListener("click", loadSummary);
+
+      syncPatUi();
+      loadSummary();
     })();
   </script>
 </body>
