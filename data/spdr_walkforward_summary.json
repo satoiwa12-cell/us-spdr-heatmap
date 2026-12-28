@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-28T12:48:41Z",
+  "benchmark": "SPY",
+  "excluded": [
+    "JPN"
+  ],
+  "date_range": [
+    "2026-06-25",
+    "2026-12-24"
+  ],
+  "calendar_rows": 128,
+  "recommended_primary_lane": "5d",
+  "lanes": {
+    "1d": {
+      "status": "SECONDARY",
+      "folds": 9,
+      "corr": 0.0777,
+      "hit_rate": 0.5339,
+      "rmse": 0.012478
+    },
+    "3d": {
+      "status": "HOLD_RECHECK",
+      "folds": 12,
+      "corr": -0.0207,
+      "hit_rate": 0.4682,
+      "rmse": 0.021913
+    },
+    "5d": {
+      "status": "PRIMARY_OBSERVE",
+      "folds": 9,
+      "corr": 0.1148,
+      "hit_rate": 0.4891,
+      "rmse": 0.027848
+    },
+    "20d": {
+      "status": "HOLD_RECHECK",
+      "folds": 13,
+      "corr": -0.166,
+      "hit_rate": 0.4234,
+      "rmse": 0.059765
+    }
+  }
+}
