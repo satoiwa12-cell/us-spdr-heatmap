@@ -12,7 +12,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from scripts.calculators import build_horizons_payload, compute_rolling_corr, compute_vol_ratio
+from scripts.calculators import build_horizons_payload, compute_rolling_corr, compute_vol_ratio, normalize_sign
 from scripts.fetchers import (
     fetch_fred_context_live,
     fetch_us_spdr_series_live,
@@ -21,6 +21,7 @@ from scripts.fetchers import (
 from scripts.validators import (
     evaluate_freshness,
     extract_config_items,
+    summarize_provenance_audit,
     validate_config_and_dataset,
 )
 
@@ -35,12 +36,14 @@ def _merge_flags(base_flags: list[str], extra_flags: list[str]) -> list[str]:
 
 def _safe_sign(raw_sign: Any, default: float = 1.0) -> float:
     if raw_sign is None or isinstance(raw_sign, bool):
-        return default
+        return normalize_sign(default, default=1.0)
     try:
         val = float(raw_sign)
     except (TypeError, ValueError):
-        return default
-    return val if math.isfinite(val) else default
+        return normalize_sign(default, default=1.0)
+    if not math.isfinite(val):
+        return normalize_sign(default, default=1.0)
+    return normalize_sign(val, default=default)
 
 
 def _compute_frame_provisional(
@@ -98,6 +101,8 @@ def build_dataset(
         bench_vol,
         is_missing=bench_series.missing,
         sign=1.0,
+        ret_space=bench_series.ret_space,
+        bench_missing=bench_series.missing,
     )
     bench_freshness = evaluate_freshness(bench_series.lag_bdays, bench_series.missing)
     bench_extra_flags: list[str] = []
@@ -146,12 +151,14 @@ def build_dataset(
             vol_ratio,
             is_missing=ts.missing,
             sign=sign,
+            ret_space=ts.ret_space,
+            bench_missing=bench_series.missing,
         )
 
         corr_spy: float | None = None
         corr_source = "missing"
         if not ts.missing:
-            if ts.ret_space == "raw_price":
+            if ts.ret_space == "raw_price" and not bench_series.missing:
                 corr_spy = compute_rolling_corr(ts.closes, bench_series.closes, window=20)
             if corr_spy is not None:
                 corr_source = "rolling_20d"
@@ -226,6 +233,9 @@ def build_dataset(
     )
     if errors:
         raise ValueError("Dataset validation failed:\n- " + "\n- ".join(errors))
+
+    audit = summarize_provenance_audit(dataset)
+    print("AUDIT:", json.dumps(audit, ensure_ascii=False))
 
     if not dry_run:
         output_path.parent.mkdir(parents=True, exist_ok=True)
