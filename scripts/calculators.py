@@ -128,7 +128,7 @@ def build_horizons_payload(
             payload[label] = {
                 "ret": None,
                 "rs": None,
-                "raw_rs": None,
+                "adj_rs": None,
                 "vol_ratio": None,
                 "source_space": "missing",
                 "rs_status": "MISSING_ASSET",
@@ -140,12 +140,10 @@ def build_horizons_payload(
         bench_ret = None if bench_missing else compute_period_return(bench_closes, steps)
         adj_ret = round(float(raw_ret) * effective_sign, 6) if is_finite_number(raw_ret) else None
 
-        # Directional RS aligns with signed asset return vs benchmark return.
         bm_status = "MISSING" if not is_finite_number(bench_ret) else "OK"
-        rs, rs_status = compute_rs_safe(adj_ret, bench_ret, bm_status)
-        raw_rs, _ = compute_rs_safe(raw_ret, bench_ret, bm_status)
+        rs, rs_status = compute_rs_safe(raw_ret, bench_ret, bm_status)
+        adj_rs, _ = compute_rs_safe(adj_ret, bench_ret, bm_status)
 
-        # Guard longer horizons when only synthetic seed series exist.
         if is_synthetic_seed and steps > 1:
             signal_state = "OBSERVE_ONLY_SEED"
         elif adj_ret is None:
@@ -156,7 +154,7 @@ def build_horizons_payload(
         payload[label] = {
             "ret": adj_ret,
             "rs": rs,
-            "raw_rs": raw_rs,
+            "adj_rs": adj_rs,
             "vol_ratio": vol_ratio,
             "source_space": ret_space,
             "rs_status": rs_status,
