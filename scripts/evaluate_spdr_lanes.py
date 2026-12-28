@@ -4,8 +4,9 @@ import argparse
 import json
 import math
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
+from datetime import date as dt_date
 from pathlib import Path
 from typing import Any
 
@@ -28,13 +29,34 @@ def _is_finite_number(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value))
 
 
+def _parse_iso_date(value: Any) -> dt_date | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        return dt_date.fromisoformat(value.strip()[:10])
+    except ValueError:
+        return None
+
+
+def _percentile(values: list[float], q: float) -> float | None:
+    if not values:
+        return None
+    ordered = sorted(values)
+    idx = (len(ordered) - 1) * q
+    lo = math.floor(idx)
+    hi = math.ceil(idx)
+    if lo == hi:
+        return round(ordered[lo], 4)
+    return round(ordered[lo] + (ordered[hi] - ordered[lo]) * (idx - lo), 4)
+
+
 def _mean(values: list[float]) -> float | None:
     if not values:
         return None
     return round(sum(values) / len(values), 6)
 
 
-def _load_observations(history_file: Path, policy: EvalPolicy) -> list[dict[str, Any]]:
+def _load_all_rows_up_to(history_file: Path, as_of_date: str, include_provisional: bool) -> list[dict[str, Any]]:
     if not history_file.exists():
         return []
     rows: list[dict[str, Any]] = []
@@ -48,19 +70,116 @@ def _load_observations(history_file: Path, policy: EvalPolicy) -> list[dict[str,
         if not isinstance(row, dict):
             continue
         f_date = str(row.get("frame_date") or "").strip()
-        if not f_date or f_date > policy.as_of_date:
+        if not f_date or f_date > as_of_date:
             continue
-        if not policy.include_provisional and bool(row.get("is_provisional")):
+        if not include_provisional and bool(row.get("is_provisional")):
             continue
+        rows.append(row)
+    rows.sort(key=lambda r: (str(r.get("frame_date") or ""), str(r.get("ticker") or "")))
+    return rows
+
+
+def summarize_freshness(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    total = len(rows)
+    source_counts: Counter[str] = Counter()
+    flag_counts: Counter[str] = Counter()
+    lags: list[float] = []
+    as_of_diffs: list[float] = []
+    provisional_rows = 0
+
+    by_date: dict[str, dict[str, Any]] = defaultdict(
+        lambda: {
+            "rows": 0,
+            "live": 0,
+            "archive_seed": 0,
+            "missing": 0,
+            "stale": 0,
+            "provisional": 0,
+            "max_lag_bdays": None,
+        }
+    )
+
+    for row in rows:
+        f_date = str(row.get("frame_date") or "").strip()
+        src = str(row.get("source_space") or "unknown")
+        source_counts[src] += 1
+
+        is_prov = bool(row.get("is_provisional"))
+        if is_prov:
+            provisional_rows += 1
+
+        flags = [str(f) for f in (row.get("flags") or [])]
+        for flg in flags:
+            flag_counts[flg] += 1
+
+        lag_val = row.get("lag_bdays")
+        lag_num: float | None = None
+        if _is_finite_number(lag_val):
+            lag_num = float(lag_val)
+            lags.append(lag_num)
+
+        d_frame = _parse_iso_date(f_date)
+        d_as_of = _parse_iso_date(row.get("as_of"))
+        if d_frame is not None and d_as_of is not None:
+            as_of_diffs.append(float((d_frame - d_as_of).days))
+
+        bucket = by_date[f_date]
+        bucket["rows"] += 1
+        if src == "live":
+            bucket["live"] += 1
+        elif src == "archive_seed":
+            bucket["archive_seed"] += 1
+        elif src == "missing":
+            bucket["missing"] += 1
+        if "STALE" in flags:
+            bucket["stale"] += 1
+        if is_prov:
+            bucket["provisional"] += 1
+        if lag_num is not None:
+            cur_max = bucket["max_lag_bdays"]
+            bucket["max_lag_bdays"] = lag_num if cur_max is None else max(cur_max, lag_num)
+
+    dates = sorted(by_date.keys())
+    live_count = source_counts["live"]
+    missing_count = source_counts["missing"]
+    stale_count = flag_counts["STALE"]
+
+    return {
+        "total_rows": total,
+        "date_count": len(dates),
+        "date_range": {"min": dates[0] if dates else None, "max": dates[-1] if dates else None},
+        "source_space_counts": dict(source_counts),
+        "live_ratio": round(live_count / total, 4) if total else None,
+        "missing_rate": round(missing_count / total, 4) if total else None,
+        "stale_rate": round(stale_count / total, 4) if total else None,
+        "provisional_rate": round(provisional_rows / total, 4) if total else None,
+        "flag_counts": dict(flag_counts),
+        "lag_bdays": {
+            "count": len(lags),
+            "p50": _percentile(lags, 0.5),
+            "p95": _percentile(lags, 0.95),
+            "max": max(lags) if lags else None,
+        },
+        "frame_minus_as_of_days": {
+            "count": len(as_of_diffs),
+            "p50": _percentile(as_of_diffs, 0.5),
+            "max": max(as_of_diffs) if as_of_diffs else None,
+        },
+        "by_date": [{"frame_date": d, **by_date[d]} for d in dates],
+    }
+
+
+def _filter_eval_rows(rows: list[dict[str, Any]], policy: EvalPolicy) -> list[dict[str, Any]]:
+    filtered: list[dict[str, Any]] = []
+    for row in rows:
         source_space = str(row.get("source_space") or "")
         if policy.live_only and source_space != "live":
             continue
         flags = {str(f) for f in (row.get("flags") or [])}
         if "MISSING" in flags or source_space == "missing":
             continue
-        rows.append(row)
-    rows.sort(key=lambda r: (str(r.get("frame_date") or ""), str(r.get("ticker") or "")))
-    return rows
+        filtered.append(row)
+    return filtered
 
 
 def evaluate_lanes(
@@ -79,7 +198,10 @@ def evaluate_lanes(
         if jp and us:
             sign_by_key[(jp, us)] = sign
 
-    rows = _load_observations(history_file, policy)
+    raw_rows = _load_all_rows_up_to(history_file, policy.as_of_date, policy.include_provisional)
+    freshness = summarize_freshness(raw_rows)
+
+    rows = _filter_eval_rows(raw_rows, policy)
     dates = sorted({str(r["frame_date"]) for r in rows})
     if policy.lookback_days > 0 and len(dates) > policy.lookback_days:
         allowed_dates = set(dates[-policy.lookback_days :])
@@ -163,7 +285,7 @@ def evaluate_lanes(
         })
 
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "benchmark_ticker": benchmark,
         "policy": {
             "as_of_date": policy.as_of_date,
@@ -171,6 +293,7 @@ def evaluate_lanes(
             "live_only": policy.live_only,
             "include_provisional": policy.include_provisional,
         },
+        "freshness_summary": freshness,
         "window_dates": dates,
         "benchmark_summary": {
             "sample_count": len(bench_ret_by_date),
@@ -182,14 +305,40 @@ def evaluate_lanes(
     }
 
 
+def render_markdown(report: dict[str, Any], *, summary_only: bool = False) -> str:
+    fs = report["freshness_summary"]
+    rng = fs["date_range"]
+    lag = fs["lag_bdays"]
+    diff = fs["frame_minus_as_of_days"]
+    lines = [
+        "# SPDR Evaluation & Freshness Summary",
+        f"- as_of: {report['policy']['as_of_date']} | live_only: {report['policy']['live_only']}",
+        f"- Rows: {fs['total_rows']} across {fs['date_count']} dates ({rng['min']} .. {rng['max']})",
+        f"- source_space: {fs['source_space_counts']}",
+        f"- live_ratio: {fs['live_ratio']} | missing_rate: {fs['missing_rate']} | stale_rate: {fs['stale_rate']} | provisional_rate: {fs['provisional_rate']}",
+        f"- lag_bdays: p50={lag['p50']}, p95={lag['p95']}, max={lag['max']} (n={lag['count']})",
+        f"- frame_date - as_of (days): p50={diff['p50']}, max={diff['max']} (n={diff['count']})",
+    ]
+    if not summary_only:
+        bm = report["benchmark_summary"]
+        lines.extend([
+            "",
+            f"- benchmark ({report['benchmark_ticker']}): samples={bm['sample_count']}, ret_1d_mean={bm['ret_1d_mean']}, lag_mean={bm['lag_mean']}",
+            f"- evaluated tiles: {len(report['tiles'])} (nonzero={sum(1 for t in report['tiles'] if t['sample_count'] > 0)})",
+        ])
+    return "\n".join(lines) + "\n"
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Evaluate US SPDR 4-lane metrics from history store")
+    parser = argparse.ArgumentParser(description="Evaluate US SPDR 4-lane metrics and freshness summary")
     parser.add_argument("--config", type=Path, default=Path("config/pair_mapping_v1.json"))
     parser.add_argument("--history-file", type=Path, default=Path("data/history/spdr/observations.jsonl"))
     parser.add_argument("--as-of", required=True, help="Boundary frame_date (YYYY-MM-DD)")
     parser.add_argument("--lookback-days", type=int, default=60)
     parser.add_argument("--live-only", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--include-provisional", action=argparse.BooleanOptionalAction, default=False)
+    parser.add_argument("--format", choices=("json", "markdown"), default="json")
+    parser.add_argument("--summary-only", action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
 
@@ -201,7 +350,20 @@ def main() -> int:
         include_provisional=args.include_provisional,
     )
     report = evaluate_lanes(config, args.history_file, policy)
-    rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    if args.summary_only:
+        payload: Any = report["freshness_summary"]
+        rendered = (
+            render_markdown(report, summary_only=True)
+            if args.format == "markdown"
+            else json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+        )
+    else:
+        rendered = (
+            render_markdown(report, summary_only=False)
+            if args.format == "markdown"
+            else json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+        )
+
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered, encoding="utf-8")
@@ -212,4 +374,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
