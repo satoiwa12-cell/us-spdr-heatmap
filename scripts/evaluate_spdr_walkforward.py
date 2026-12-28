@@ -27,6 +27,12 @@ HORIZON_DEFAULTS: dict[int, tuple[int, int]] = {
     5: (40, 10),
     20: (30, 5),
 }
+STATUS_PRIORITY: dict[str, int] = {
+    "PRIMARY_OBSERVE": 3,
+    "SECONDARY": 2,
+    "HOLD_RECHECK": 1,
+    "INSUFFICIENT_DATA": 0,
+}
 
 
 @dataclass(frozen=True)
@@ -39,6 +45,9 @@ class WalkforwardPolicy:
     enable_yf: bool = True
     enable_twelvedata_fallback: bool = False
     allow_ffilled_latest_in_eval: bool = False
+    min_folds_for_status: int = 5
+    primary_corr_threshold: float = 0.10
+    primary_hit_rate_threshold: float = 0.48
 
 
 @dataclass
@@ -65,6 +74,64 @@ def _normalize_sign(raw_sign: Any, default: float = 1.0) -> float:
     if not _is_finite_number(raw_sign):
         return -1.0 if default < 0 else 1.0
     return -1.0 if float(raw_sign) < 0 else 1.0
+
+
+def classify_lane_status(
+    lane: dict[str, Any],
+    policy: WalkforwardPolicy = WalkforwardPolicy(),
+) -> tuple[str, str]:
+    folds_count = int(lane.get("folds_count") or 0)
+    corr = lane.get("overall_corr")
+    hit_rate = lane.get("overall_hit_rate")
+
+    if folds_count < policy.min_folds_for_status or not _is_finite_number(corr) or not _is_finite_number(hit_rate):
+        return "INSUFFICIENT_DATA", f"folds={folds_count} (<{policy.min_folds_for_status}) or missing metrics"
+
+    corr_f = float(corr)
+    hit_f = float(hit_rate)
+
+    if corr_f >= policy.primary_corr_threshold and hit_f >= policy.primary_hit_rate_threshold:
+        return (
+            "PRIMARY_OBSERVE",
+            f"corr={corr_f:.4f}>={policy.primary_corr_threshold:.2f}, hit={hit_f:.4f}>={policy.primary_hit_rate_threshold:.2f}",
+        )
+    if corr_f >= 0.0:
+        return "SECONDARY", f"corr={corr_f:.4f}>=0.0, hit={hit_f:.4f}"
+    return "HOLD_RECHECK", f"corr={corr_f:.4f}<0.0, hit={hit_f:.4f}"
+
+
+def _build_lane_status_summary(
+    lanes: dict[str, Any],
+    policy: WalkforwardPolicy,
+) -> dict[str, Any]:
+    by_status: dict[str, list[str]] = {
+        "PRIMARY_OBSERVE": [],
+        "SECONDARY": [],
+        "HOLD_RECHECK": [],
+        "INSUFFICIENT_DATA": [],
+    }
+    best_key: str | None = None
+    best_rank = (-1, -1e9, -1e9)
+
+    for key in ("1d", "3d", "5d", "20d"):
+        lane = lanes.get(key)
+        if not isinstance(lane, dict):
+            continue
+        status = str(lane.get("status") or "INSUFFICIENT_DATA")
+        by_status.setdefault(status, []).append(key)
+
+        prio = STATUS_PRIORITY.get(status, 0)
+        corr_v = float(lane["overall_corr"]) if _is_finite_number(lane.get("overall_corr")) else -1e9
+        hit_v = float(lane["overall_hit_rate"]) if _is_finite_number(lane.get("overall_hit_rate")) else -1e9
+        rank = (prio, corr_v, hit_v)
+        if rank > best_rank:
+            best_rank = rank
+            best_key = key
+
+    return {
+        "recommended_primary_lane": best_key,
+        "by_status": by_status,
+    }
 
 
 def _fit_ridge(X: np.ndarray, y: np.ndarray, alpha: float) -> np.ndarray:
@@ -126,7 +193,6 @@ def _collect_peer_contracts(config: dict[str, Any], benchmark: str, excluded: se
         if us not in signs_by_us:
             signs_by_us[us] = sign
         elif signs_by_us[us] != sign:
-            # Conflicting signs across shared tickers are kept explicit as 1.0 for safety.
             signs_by_us[us] = 1.0
     return signs_by_us
 
@@ -384,7 +450,7 @@ def evaluate_horizon_walkforward(
             )
             fold_idx += 1
 
-    return {
+    lane_payload: dict[str, Any] = {
         "horizon": f"{horizon}d",
         "benchmark": benchmark,
         "target": f"excess_ret_{horizon}d_vs_{benchmark}_cs_demeaned",
@@ -402,6 +468,10 @@ def evaluate_horizon_walkforward(
         "overall_corr": round(float(np.mean([f.corr for f in folds])), 4) if folds else None,
         "folds": [asdict(f) for f in folds],
     }
+    status, status_reason = classify_lane_status(lane_payload, policy)
+    lane_payload["status"] = status
+    lane_payload["status_reason"] = status_reason
+    return lane_payload
 
 
 def evaluate_spdr_walkforward(
@@ -436,6 +506,7 @@ def evaluate_spdr_walkforward(
         if not close_df.empty
         else [None, None]
     )
+    lane_status_summary = _build_lane_status_summary(lanes, policy)
 
     return {
         "schema_version": "1.0.0",
@@ -451,7 +522,11 @@ def evaluate_spdr_walkforward(
             "exclude_tickers": sorted(excluded),
             "enable_yf": policy.enable_yf,
             "enable_twelvedata_fallback": policy.enable_twelvedata_fallback,
+            "min_folds_for_status": policy.min_folds_for_status,
+            "primary_corr_threshold": policy.primary_corr_threshold,
+            "primary_hit_rate_threshold": policy.primary_hit_rate_threshold,
         },
+        "lane_status_summary": lane_status_summary,
         "panel_audit": panel_audit,
         "lanes": lanes,
     }
@@ -459,13 +534,15 @@ def evaluate_spdr_walkforward(
 
 def render_markdown(report: dict[str, Any]) -> str:
     rng = report.get("date_range") or [None, None]
+    summary = report.get("lane_status_summary") or {}
+    rec_lane = summary.get("recommended_primary_lane")
     lines = [
         "# US SPDR 4-Lane Walk-Forward Report",
         f"- Benchmark: {report.get('benchmark')} | Rows: {report.get('calendar_rows')} | Range: {rng[0]} .. {rng[1]}",
-        f"- Excluded tickers: {report.get('excluded_tickers')}",
+        f"- Excluded tickers: {report.get('excluded_tickers')} | Recommended primary lane: {rec_lane}",
         "",
-        "| Lane | Folds | Alpha(med) | RMSE | HitRate(CS) | HitRate(AbsRef) | Corr |",
-        "|---|---:|---:|---:|---:|---:|---:|",
+        "| Lane | Status | Folds | Alpha(med) | RMSE | HitRate(CS) | HitRate(AbsRef) | Corr |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
     ]
     lanes = report.get("lanes") or {}
     for key in ("1d", "3d", "5d", "20d"):
@@ -473,8 +550,8 @@ def render_markdown(report: dict[str, Any]) -> str:
         if not isinstance(lane, dict):
             continue
         lines.append(
-            f"| {key} | {lane.get('folds_count')} | {lane.get('median_alpha')} | "
-            f"{lane.get('overall_rmse')} | {lane.get('overall_hit_rate')} | "
+            f"| {key} | {lane.get('status', 'INSUFFICIENT_DATA')} | {lane.get('folds_count')} | "
+            f"{lane.get('median_alpha')} | {lane.get('overall_rmse')} | {lane.get('overall_hit_rate')} | "
             f"{lane.get('overall_hit_rate_abs_ref')} | {lane.get('overall_corr')} |"
         )
     return "\n".join(lines) + "\n"
@@ -525,4 +602,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
