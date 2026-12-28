@@ -109,6 +109,52 @@ def compute_rs_safe(
     return None, f"BM_{bm_status}"
 
 
+def build_horizons_diagnostics(
+    asset_closes: list[float | None],
+    bench_closes: list[float | None],
+    *,
+    is_missing: bool,
+    sign: float = 1.0,
+    ret_space: str = "raw_price",
+    bench_missing: bool = False,
+) -> dict[str, dict[str, Any]]:
+    effective_sign = normalize_sign(sign, default=1.0)
+    is_synthetic_seed = ret_space == "archive_seed"
+    diag: dict[str, dict[str, Any]] = {}
+
+    for label, steps in HORIZONS.items():
+        if is_missing:
+            diag[label] = {
+                "source_space": "missing",
+                "rs_status": "MISSING_ASSET",
+                "adj_rs": None,
+                "signal": "UNAVAILABLE",
+            }
+            continue
+
+        raw_ret = compute_period_return(asset_closes, steps)
+        bench_ret = None if bench_missing else compute_period_return(bench_closes, steps)
+        adj_ret = round(float(raw_ret) * effective_sign, 6) if is_finite_number(raw_ret) else None
+        bm_status = "MISSING" if not is_finite_number(bench_ret) else "OK"
+        _, rs_status = compute_rs_safe(raw_ret, bench_ret, bm_status)
+        adj_rs, _ = compute_rs_safe(adj_ret, bench_ret, bm_status)
+
+        if is_synthetic_seed and steps > 1:
+            signal_state = "OBSERVE_ONLY_SEED"
+        elif adj_ret is None:
+            signal_state = "INSUFFICIENT_HISTORY"
+        else:
+            signal_state = "NONE"
+
+        diag[label] = {
+            "source_space": ret_space,
+            "rs_status": rs_status,
+            "adj_rs": adj_rs,
+            "signal": signal_state,
+        }
+    return diag
+
+
 def build_horizons_payload(
     asset_closes: list[float | None],
     bench_closes: list[float | None],
@@ -121,17 +167,21 @@ def build_horizons_payload(
 ) -> dict[str, dict[str, Any]]:
     payload: dict[str, dict[str, Any]] = {}
     effective_sign = normalize_sign(sign, default=1.0)
-    is_synthetic_seed = ret_space == "archive_seed"
+    diag = build_horizons_diagnostics(
+        asset_closes,
+        bench_closes,
+        is_missing=is_missing,
+        sign=effective_sign,
+        ret_space=ret_space,
+        bench_missing=bench_missing,
+    )
 
     for label, steps in HORIZONS.items():
         if is_missing:
             payload[label] = {
                 "ret": None,
                 "rs": None,
-                "adj_rs": None,
                 "vol_ratio": None,
-                "source_space": "missing",
-                "rs_status": "MISSING_ASSET",
                 "signal": "UNAVAILABLE",
             }
             continue
@@ -139,25 +189,13 @@ def build_horizons_payload(
         raw_ret = compute_period_return(asset_closes, steps)
         bench_ret = None if bench_missing else compute_period_return(bench_closes, steps)
         adj_ret = round(float(raw_ret) * effective_sign, 6) if is_finite_number(raw_ret) else None
-
         bm_status = "MISSING" if not is_finite_number(bench_ret) else "OK"
-        rs, rs_status = compute_rs_safe(raw_ret, bench_ret, bm_status)
-        adj_rs, _ = compute_rs_safe(adj_ret, bench_ret, bm_status)
-
-        if is_synthetic_seed and steps > 1:
-            signal_state = "OBSERVE_ONLY_SEED"
-        elif adj_ret is None:
-            signal_state = "INSUFFICIENT_HISTORY"
-        else:
-            signal_state = "NONE"
+        rs, _ = compute_rs_safe(raw_ret, bench_ret, bm_status)
 
         payload[label] = {
             "ret": adj_ret,
             "rs": rs,
-            "adj_rs": adj_rs,
             "vol_ratio": vol_ratio,
-            "source_space": ret_space,
-            "rs_status": rs_status,
-            "signal": signal_state,
+            "signal": diag[label]["signal"],
         }
     return payload
