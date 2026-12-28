@@ -6,6 +6,7 @@ EXPECTED_TILE_COUNT = 22
 STALE_LAG_BDAYS_THRESHOLD = 1
 DEGRADE_LAG_BDAYS_THRESHOLD = 2
 HORIZONS = ("1D", "3D", "5D", "20D")
+VALID_CORR_SOURCES = {"rolling_20d", "hint_seed", "missing"}
 
 
 def extract_config_items(config: dict[str, Any]) -> list[dict[str, Any]]:
@@ -27,6 +28,43 @@ def evaluate_freshness(lag_bdays: int | None, is_missing: bool) -> dict[str, Any
     return {
         "flags": flags,
         "forecast_status": forecast_status,
+    }
+
+
+def summarize_provenance_audit(dataset: dict[str, Any]) -> dict[str, Any]:
+    frames = dataset.get("frames") or []
+    latest = frames[-1] if frames and isinstance(frames[-1], dict) else {}
+    tiles = latest.get("tiles") or []
+    bench = latest.get("benchmark") or {}
+
+    bench_flags = set(bench.get("flags") or [])
+    non_live_tiles: list[dict[str, Any]] = []
+    corr_source_counts: dict[str, int] = {}
+
+    for tile in tiles:
+        if not isinstance(tile, dict):
+            continue
+        cs = str(tile.get("corr_source") or "unknown")
+        corr_source_counts[cs] = corr_source_counts.get(cs, 0) + 1
+        flags = set(tile.get("flags") or [])
+        if "MISSING" in flags or "STALE" in flags or cs != "rolling_20d":
+            non_live_tiles.append(
+                {
+                    "jp": tile.get("jp"),
+                    "us": tile.get("us"),
+                    "lag_bdays": tile.get("lag_bdays"),
+                    "flags": sorted(flags),
+                    "corr_source": cs,
+                }
+            )
+
+    return {
+        "benchmark_ticker": bench.get("ticker"),
+        "benchmark_flags": sorted(bench_flags),
+        "tile_count": len(tiles),
+        "corr_source_counts": corr_source_counts,
+        "flagged_or_non_live_count": len(non_live_tiles),
+        "flagged_or_non_live_tiles": non_live_tiles,
     }
 
 
@@ -117,6 +155,8 @@ def validate_config_and_dataset(
 
         corr_source = tile.get("corr_source")
         corr_spy = tile.get("corr_spy")
+        if corr_source not in VALID_CORR_SOURCES:
+            errors.append(f"Tile {jp} has invalid corr_source={corr_source}")
         if corr_source == "rolling_20d" and not isinstance(corr_spy, (int, float)):
             errors.append(f"Tile {jp} has corr_source=rolling_20d without numeric corr_spy")
 
@@ -133,4 +173,6 @@ if __name__ == "__main__":
     errs = validate_config_and_dataset(cfg, ds, forbidden_domestic_path_exists=forbidden)
     if errs:
         raise SystemExit("Contract validation failed:\n- " + "\n- ".join(errs))
+    audit = summarize_provenance_audit(ds)
     print("OK: pair_mapping_v1.json and spdr_dataset_v1.json contract verified.")
+    print("AUDIT:", json.dumps(audit, ensure_ascii=False))
