@@ -26,9 +26,17 @@ on:
         options:
           - "true"
           - "false"
+      publish_summary:
+        description: "Publish compact summary JSON for UI (true/false)"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   TZ: America/New_York
@@ -81,3 +89,32 @@ jobs:
           name: spdr-walkforward-4lanes
           path: artifacts/spdr_walkforward/*
           if-no-files-found: warn
+
+      - name: Publish walk-forward summary for UI
+        env:
+          PUBLISH_SUMMARY: ${{ inputs.publish_summary || 'true' }}
+        run: |
+          if [ "${PUBLISH_SUMMARY}" = "true" ]; then
+            PYTHONPATH=. python -u scripts/publish_walkforward_summary.py \
+              --input artifacts/spdr_walkforward/report.json \
+              --output data/spdr_walkforward_summary.json
+          fi
+
+      - name: Commit and push walk-forward summary
+        env:
+          PUBLISH_SUMMARY: ${{ inputs.publish_summary || 'true' }}
+        run: |
+          if [ "${PUBLISH_SUMMARY}" != "true" ]; then
+            echo "Skipping summary commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/spdr_walkforward_summary.json
+          if git diff --cached --quiet; then
+            echo "No changes to data/spdr_walkforward_summary.json"
+            exit 0
+          fi
+          git commit -m "chore(spdr): publish walk-forward summary for UI"
+          git pull --rebase --autostash origin main
+          git push
