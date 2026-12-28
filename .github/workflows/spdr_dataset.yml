@@ -83,6 +83,35 @@ jobs:
             echo "Skipping archive snapshot (ARCHIVE_SNAPSHOT=$ARCHIVE_SNAPSHOT, DRY_RUN=$DRY_RUN)"
           fi
 
+      - name: Inspect non-live observations
+        continue-on-error: true
+        run: |
+          if [ -f data/history/spdr/observations.jsonl ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          p = Path("data/history/spdr/observations.jsonl")
+          matched = 0
+          for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+              if not line.strip():
+                  continue
+              r = json.loads(line)
+              src = r.get("source_space")
+              flags = r.get("flags") or []
+              if src != "live" or flags:
+                  matched += 1
+                  print(
+                      f"L{i} date={r.get('frame_date')} kind={r.get('kind')} "
+                      f"jp={r.get('jp')} ticker={r.get('ticker')} src={src} "
+                      f"flags={flags} lag={r.get('lag_bdays')} as_of={r.get('as_of')}"
+                  )
+          print(f"non_live_or_flagged_count={matched}")
+          PY
+          else
+            echo "data/history/spdr/observations.jsonl not found; skipping inspection."
+          fi
+
       - name: Evaluate SPDR lanes & freshness
         continue-on-error: true
         run: |
