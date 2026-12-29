@@ -1,44 +1,44 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-28T23:48:17Z",
+  "generated_at_utc": "2026-12-29T23:43:29Z",
   "benchmark": "SPY",
   "excluded": [
     "JPN"
   ],
   "date_range": [
-    "2026-06-29",
-    "2026-12-28"
+    "2026-06-30",
+    "2026-12-29"
   ],
   "calendar_rows": 127,
   "recommended_primary_lane": "5d",
   "lanes": {
     "1d": {
-      "status": "SECONDARY",
+      "status": "HOLD_RECHECK",
       "folds": 9,
-      "corr": 0.0564,
-      "hit_rate": 0.5352,
-      "rmse": 0.012405
+      "corr": -0.0084,
+      "hit_rate": 0.4901,
+      "rmse": 0.012753
     },
     "3d": {
       "status": "HOLD_RECHECK",
       "folds": 12,
-      "corr": -0.0331,
-      "hit_rate": 0.4659,
-      "rmse": 0.021072
+      "corr": -0.0424,
+      "hit_rate": 0.4462,
+      "rmse": 0.021161
     },
     "5d": {
       "status": "PRIMARY_OBSERVE",
       "folds": 9,
-      "corr": 0.1125,
-      "hit_rate": 0.4969,
-      "rmse": 0.027452
+      "corr": 0.1176,
+      "hit_rate": 0.4975,
+      "rmse": 0.027011
     },
     "20d": {
       "status": "HOLD_RECHECK",
       "folds": 13,
-      "corr": -0.1511,
-      "hit_rate": 0.4368,
-      "rmse": 0.060007
+      "corr": -0.1824,
+      "hit_rate": 0.4316,
+      "rmse": 0.059241
     }
   }
 }
