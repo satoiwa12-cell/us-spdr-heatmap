@@ -3,7 +3,7 @@
   "count": 2,
   "dates": [
     "2026-12-24",
-    "2026-12-30"
+    "2026-12-31"
   ],
   "entries": [
     {
@@ -12,8 +12,8 @@
       "is_provisional": false
     },
     {
-      "date": "2026-12-30",
-      "file": "2026-12-30.json",
+      "date": "2026-12-31",
+      "file": "2026-12-31.json",
       "is_provisional": false
     }
   ]

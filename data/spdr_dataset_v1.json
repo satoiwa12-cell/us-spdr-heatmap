@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-30T23:46:16Z",
-  "calendar_as_of": "2026-12-30",
+  "generated_at": "2026-12-31T22:59:53Z",
+  "calendar_as_of": "2026-12-31",
   "timezone": "America/New_York",
   "benchmark_ticker": "SPY",
   "contracts": {
@@ -12,45 +12,45 @@
     "fred_scoring": "excluded_context_only"
   },
   "fred_context": {
-    "as_of": "2026-12-29",
-    "ust_10y": 5.07,
-    "vix": 15.55,
-    "hy_spread_bps": 351.0,
+    "as_of": "2026-12-30",
+    "ust_10y": 5.06,
+    "vix": 16.82,
+    "hy_spread_bps": 356.0,
     "regime_label": "NEUTRAL"
   },
   "frames": [
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "is_provisional": false,
       "benchmark": {
         "ticker": "SPY",
-        "as_of": "2026-12-30",
+        "as_of": "2026-12-31",
         "lag_bdays": 0,
         "flags": [],
         "corr_spy": 1.0,
         "horizons": {
           "1D": {
-            "ret": -0.009046,
+            "ret": -0.008498,
             "rs": 0.0,
-            "vol_ratio": 0.9833,
+            "vol_ratio": 1.2692,
             "signal": "NONE"
           },
           "3D": {
-            "ret": -0.014347,
+            "ret": -0.020539,
             "rs": 0.0,
-            "vol_ratio": 0.9833,
+            "vol_ratio": 1.2692,
             "signal": "NONE"
           },
           "5D": {
-            "ret": 0.001249,
+            "ret": -0.015018,
             "rs": 0.0,
-            "vol_ratio": 0.9833,
+            "vol_ratio": 1.2692,
             "signal": "NONE"
           },
           "20D": {
-            "ret": -0.012773,
+            "ret": -0.020911,
             "rs": 0.0,
-            "vol_ratio": 0.9833,
+            "vol_ratio": 1.2692,
             "signal": "NONE"
           }
         }
@@ -65,34 +65,34 @@
           "sign": 1.0,
           "weight": 0.7,
           "th": 1.5,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.7844,
+          "corr_spy": 0.7589,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.029412,
-              "rs": -0.020366,
-              "vol_ratio": 0.7602,
+              "ret": 0.008462,
+              "rs": 0.01696,
+              "vol_ratio": 1.0832,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.026061,
-              "rs": -0.011714,
-              "vol_ratio": 0.7602,
+              "ret": -0.022825,
+              "rs": -0.002286,
+              "vol_ratio": 1.0832,
               "signal": "NONE"
             },
             "5D": {
-              "ret": -0.005233,
-              "rs": -0.006482,
-              "vol_ratio": 0.7602,
+              "ret": -0.013314,
+              "rs": 0.001704,
+              "vol_ratio": 1.0832,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.037318,
-              "rs": -0.024545,
-              "vol_ratio": 0.7602,
+              "ret": -0.02703,
+              "rs": -0.006119,
+              "vol_ratio": 1.0832,
               "signal": "NONE"
             }
           }
@@ -106,34 +106,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.5,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.6925,
+          "corr_spy": 0.6897,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.017007,
-              "rs": -0.007961,
-              "vol_ratio": 0.7298,
+              "ret": -0.004274,
+              "rs": 0.004224,
+              "vol_ratio": 0.9423,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.012065,
-              "rs": 0.002282,
-              "vol_ratio": 0.7298,
+              "ret": -0.01905,
+              "rs": 0.001489,
+              "vol_ratio": 0.9423,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.004909,
-              "rs": 0.00366,
-              "vol_ratio": 0.7298,
+              "ret": -0.007909,
+              "rs": 0.007109,
+              "vol_ratio": 0.9423,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.04971,
-              "rs": -0.036937,
-              "vol_ratio": 0.7298,
+              "ret": -0.051203,
+              "rs": -0.030292,
+              "vol_ratio": 0.9423,
               "signal": "NONE"
             }
           }
@@ -147,34 +147,34 @@
           "sign": 1.0,
           "weight": 0.7,
           "th": 1.5,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.5996,
+          "corr_spy": 0.6116,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.01775,
-              "rs": -0.008704,
-              "vol_ratio": 0.737,
+              "ret": -0.016039,
+              "rs": -0.007541,
+              "vol_ratio": 0.9285,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.024003,
-              "rs": -0.009656,
-              "vol_ratio": 0.737,
+              "ret": -0.038755,
+              "rs": -0.018216,
+              "vol_ratio": 0.9285,
               "signal": "NONE"
             },
             "5D": {
-              "ret": -0.01371,
-              "rs": -0.014959,
-              "vol_ratio": 0.737,
+              "ret": -0.036238,
+              "rs": -0.02122,
+              "vol_ratio": 0.9285,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.083856,
-              "rs": -0.071083,
-              "vol_ratio": 0.737,
+              "ret": -0.100489,
+              "rs": -0.079578,
+              "vol_ratio": 0.9285,
               "signal": "NONE"
             }
           }
@@ -188,34 +188,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.5,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.5078,
+          "corr_spy": 0.5028,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.006972,
-              "rs": 0.002074,
-              "vol_ratio": 0.562,
+              "ret": 0.001117,
+              "rs": 0.009615,
+              "vol_ratio": 0.7392,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.009504,
-              "rs": 0.023851,
-              "vol_ratio": 0.562,
+              "ret": 0.007063,
+              "rs": 0.027602,
+              "vol_ratio": 0.7392,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.019853,
-              "rs": 0.018604,
-              "vol_ratio": 0.562,
+              "ret": 0.0195,
+              "rs": 0.034518,
+              "vol_ratio": 0.7392,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.006657,
-              "rs": 0.006116,
-              "vol_ratio": 0.562,
+              "ret": -0.014142,
+              "rs": 0.006769,
+              "vol_ratio": 0.7392,
               "signal": "NONE"
             }
           }
@@ -229,34 +229,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.2,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.9178,
+          "corr_spy": 0.9238,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.006314,
-              "rs": 0.002732,
-              "vol_ratio": 0.859,
+              "ret": -0.013676,
+              "rs": -0.005178,
+              "vol_ratio": 0.7138,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.013786,
-              "rs": 0.000561,
-              "vol_ratio": 0.859,
+              "ret": -0.025995,
+              "rs": -0.005456,
+              "vol_ratio": 0.7138,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.003096,
-              "rs": 0.001847,
-              "vol_ratio": 0.859,
+              "ret": -0.0229,
+              "rs": -0.007882,
+              "vol_ratio": 0.7138,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.001752,
-              "rs": 0.011021,
-              "vol_ratio": 0.859,
+              "ret": -0.006583,
+              "rs": 0.014328,
+              "vol_ratio": 0.7138,
               "signal": "NONE"
             }
           }
@@ -313,34 +313,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.5,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.896,
+          "corr_spy": 0.8992,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.007332,
-              "rs": 0.001714,
-              "vol_ratio": 0.5844,
+              "ret": -0.014891,
+              "rs": -0.006393,
+              "vol_ratio": 0.8487,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.010433,
-              "rs": 0.003914,
-              "vol_ratio": 0.5844,
+              "ret": -0.025168,
+              "rs": -0.004629,
+              "vol_ratio": 0.8487,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.008712,
-              "rs": 0.007463,
-              "vol_ratio": 0.5844,
+              "ret": -0.018865,
+              "rs": -0.003847,
+              "vol_ratio": 0.8487,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.012528,
-              "rs": 0.000245,
-              "vol_ratio": 0.5844,
+              "ret": -0.032128,
+              "rs": -0.011217,
+              "vol_ratio": 0.8487,
               "signal": "NONE"
             }
           }
@@ -354,34 +354,34 @@
           "sign": 1.0,
           "weight": 0.7,
           "th": 1.5,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.8617,
+          "corr_spy": 0.8703,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.007108,
-              "rs": 0.001938,
-              "vol_ratio": 0.4304,
+              "ret": -0.004692,
+              "rs": 0.003806,
+              "vol_ratio": 0.2026,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.019248,
-              "rs": -0.004901,
-              "vol_ratio": 0.4304,
+              "ret": -0.026823,
+              "rs": -0.006284,
+              "vol_ratio": 0.2026,
               "signal": "NONE"
             },
             "5D": {
-              "ret": -0.009719,
-              "rs": -0.010968,
-              "vol_ratio": 0.4304,
+              "ret": -0.021522,
+              "rs": -0.006504,
+              "vol_ratio": 0.2026,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.032177,
-              "rs": -0.019404,
-              "vol_ratio": 0.4304,
+              "ret": -0.022077,
+              "rs": -0.001166,
+              "vol_ratio": 0.2026,
               "signal": "NONE"
             }
           }
@@ -395,34 +395,34 @@
           "sign": 1.0,
           "weight": 0.7,
           "th": 1.2,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.7703,
+          "corr_spy": 0.7545,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.017127,
-              "rs": -0.008081,
-              "vol_ratio": 0.7464,
+              "ret": -0.003201,
+              "rs": 0.005297,
+              "vol_ratio": 2.1182,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.022593,
-              "rs": -0.008246,
-              "vol_ratio": 0.7464,
+              "ret": -0.025213,
+              "rs": -0.004674,
+              "vol_ratio": 2.1182,
               "signal": "NONE"
             },
             "5D": {
-              "ret": -0.008113,
-              "rs": -0.009362,
-              "vol_ratio": 0.7464,
+              "ret": -0.016836,
+              "rs": -0.001818,
+              "vol_ratio": 2.1182,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.112654,
-              "rs": -0.099881,
-              "vol_ratio": 0.7464,
+              "ret": -0.112272,
+              "rs": -0.091361,
+              "vol_ratio": 2.1182,
               "signal": "NONE"
             }
           }
@@ -436,34 +436,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.2,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.865,
+          "corr_spy": 0.879,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.009648,
-              "rs": -0.000602,
-              "vol_ratio": 0.5109,
+              "ret": -0.009562,
+              "rs": -0.001064,
+              "vol_ratio": 0.7163,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.011943,
-              "rs": 0.002404,
-              "vol_ratio": 0.5109,
+              "ret": -0.019293,
+              "rs": 0.001246,
+              "vol_ratio": 0.7163,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.003258,
-              "rs": 0.002009,
-              "vol_ratio": 0.5109,
+              "ret": -0.011167,
+              "rs": 0.003851,
+              "vol_ratio": 0.7163,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.024806,
-              "rs": -0.012033,
-              "vol_ratio": 0.5109,
+              "ret": -0.040378,
+              "rs": -0.019467,
+              "vol_ratio": 0.7163,
               "signal": "NONE"
             }
           }
@@ -477,34 +477,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.2,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.6649,
+          "corr_spy": 0.6724,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.013101,
-              "rs": -0.004055,
-              "vol_ratio": 1.0173,
+              "ret": -0.005066,
+              "rs": 0.003432,
+              "vol_ratio": 0.7646,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.029908,
-              "rs": -0.015561,
-              "vol_ratio": 1.0173,
+              "ret": -0.026325,
+              "rs": -0.005786,
+              "vol_ratio": 0.7646,
               "signal": "NONE"
             },
             "5D": {
-              "ret": -0.014884,
-              "rs": -0.016133,
-              "vol_ratio": 1.0173,
+              "ret": -0.023152,
+              "rs": -0.008134,
+              "vol_ratio": 0.7646,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.032555,
-              "rs": 0.045328,
-              "vol_ratio": 1.0173,
+              "ret": 0.030298,
+              "rs": 0.051209,
+              "vol_ratio": 0.7646,
               "signal": "NONE"
             }
           }
@@ -518,34 +518,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.2,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.3315,
+          "corr_spy": 0.3495,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.012775,
-              "rs": -0.003729,
-              "vol_ratio": 0.5607,
+              "ret": -0.002497,
+              "rs": 0.006001,
+              "vol_ratio": 0.4839,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.010224,
-              "rs": 0.004123,
-              "vol_ratio": 0.5607,
+              "ret": -0.015791,
+              "rs": 0.004748,
+              "vol_ratio": 0.4839,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.001592,
-              "rs": 0.000343,
-              "vol_ratio": 0.5607,
+              "ret": -0.005545,
+              "rs": 0.009473,
+              "vol_ratio": 0.4839,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.026734,
-              "rs": -0.013961,
-              "vol_ratio": 0.5607,
+              "ret": -0.041344,
+              "rs": -0.020433,
+              "vol_ratio": 0.4839,
               "signal": "NONE"
             }
           }
@@ -559,34 +559,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.2,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.5063,
+          "corr_spy": 0.5651,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.005558,
-              "rs": 0.003488,
-              "vol_ratio": 0.6898,
+              "ret": -0.005755,
+              "rs": 0.002743,
+              "vol_ratio": 0.7493,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.004298,
-              "rs": 0.010049,
-              "vol_ratio": 0.6898,
+              "ret": -0.009319,
+              "rs": 0.01122,
+              "vol_ratio": 0.7493,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.012098,
-              "rs": 0.010849,
-              "vol_ratio": 0.6898,
+              "ret": -0.000556,
+              "rs": 0.014462,
+              "vol_ratio": 0.7493,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.000498,
-              "rs": 0.012275,
-              "vol_ratio": 0.6898,
+              "ret": -0.022737,
+              "rs": -0.001826,
+              "vol_ratio": 0.7493,
               "signal": "NONE"
             }
           }
@@ -600,34 +600,34 @@
           "sign": 1.0,
           "weight": 0.7,
           "th": 1.5,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.6201,
+          "corr_spy": 0.6253,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.019649,
-              "rs": -0.010603,
-              "vol_ratio": 1.0585,
+              "ret": -0.007681,
+              "rs": 0.000817,
+              "vol_ratio": 1.3767,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.018379,
-              "rs": -0.004032,
-              "vol_ratio": 1.0585,
+              "ret": -0.028095,
+              "rs": -0.007556,
+              "vol_ratio": 1.3767,
               "signal": "NONE"
             },
             "5D": {
-              "ret": -0.013731,
-              "rs": -0.01498,
-              "vol_ratio": 1.0585,
+              "ret": -0.02523,
+              "rs": -0.010212,
+              "vol_ratio": 1.3767,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.059063,
-              "rs": -0.04629,
-              "vol_ratio": 1.0585,
+              "ret": -0.060668,
+              "rs": -0.039757,
+              "vol_ratio": 1.3767,
               "signal": "NONE"
             }
           }
@@ -641,34 +641,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.5,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.896,
+          "corr_spy": 0.8992,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.007332,
-              "rs": 0.001714,
-              "vol_ratio": 0.5844,
+              "ret": -0.014891,
+              "rs": -0.006393,
+              "vol_ratio": 0.8487,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.010433,
-              "rs": 0.003914,
-              "vol_ratio": 0.5844,
+              "ret": -0.025168,
+              "rs": -0.004629,
+              "vol_ratio": 0.8487,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.008712,
-              "rs": 0.007463,
-              "vol_ratio": 0.5844,
+              "ret": -0.018865,
+              "rs": -0.003847,
+              "vol_ratio": 0.8487,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.012528,
-              "rs": 0.000245,
-              "vol_ratio": 0.5844,
+              "ret": -0.032128,
+              "rs": -0.011217,
+              "vol_ratio": 0.8487,
               "signal": "NONE"
             }
           }
@@ -682,34 +682,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.5,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.5692,
+          "corr_spy": 0.5789,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.012926,
-              "rs": -0.00388,
-              "vol_ratio": 0.8483,
+              "ret": -0.013321,
+              "rs": -0.004823,
+              "vol_ratio": 0.8349,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.019482,
-              "rs": -0.005135,
-              "vol_ratio": 0.8483,
+              "ret": -0.032758,
+              "rs": -0.012219,
+              "vol_ratio": 0.8349,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.00113,
-              "rs": -0.000119,
-              "vol_ratio": 0.8483,
+              "ret": -0.021057,
+              "rs": -0.006039,
+              "vol_ratio": 0.8349,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.016758,
-              "rs": 0.029531,
-              "vol_ratio": 0.8483,
+              "ret": -0.002055,
+              "rs": 0.018856,
+              "vol_ratio": 0.8349,
               "signal": "NONE"
             }
           }
@@ -723,34 +723,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.5,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.5632,
+          "corr_spy": 0.6033,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.013535,
-              "rs": -0.004489,
-              "vol_ratio": 0.6065,
+              "ret": -0.008837,
+              "rs": -0.000339,
+              "vol_ratio": 0.6606,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.015793,
-              "rs": -0.001446,
-              "vol_ratio": 0.6065,
+              "ret": -0.023149,
+              "rs": -0.00261,
+              "vol_ratio": 0.6606,
               "signal": "NONE"
             },
             "5D": {
-              "ret": -0.002089,
-              "rs": -0.003338,
-              "vol_ratio": 0.6065,
+              "ret": -0.01684,
+              "rs": -0.001822,
+              "vol_ratio": 0.6606,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.020278,
-              "rs": -0.007505,
-              "vol_ratio": 0.6065,
+              "ret": -0.042247,
+              "rs": -0.021336,
+              "vol_ratio": 0.6606,
               "signal": "NONE"
             }
           }
@@ -764,34 +764,34 @@
           "sign": 1.0,
           "weight": 0.6,
           "th": 1.2,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.865,
+          "corr_spy": 0.879,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.009648,
-              "rs": -0.000602,
-              "vol_ratio": 0.5109,
+              "ret": -0.009562,
+              "rs": -0.001064,
+              "vol_ratio": 0.7163,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.011943,
-              "rs": 0.002404,
-              "vol_ratio": 0.5109,
+              "ret": -0.019293,
+              "rs": 0.001246,
+              "vol_ratio": 0.7163,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.003258,
-              "rs": 0.002009,
-              "vol_ratio": 0.5109,
+              "ret": -0.011167,
+              "rs": 0.003851,
+              "vol_ratio": 0.7163,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.024806,
-              "rs": -0.012033,
-              "vol_ratio": 0.5109,
+              "ret": -0.040378,
+              "rs": -0.019467,
+              "vol_ratio": 0.7163,
               "signal": "NONE"
             }
           }
@@ -805,34 +805,34 @@
           "sign": 1.0,
           "weight": 0.8,
           "th": 1.2,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.8051,
+          "corr_spy": 0.8149,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.015517,
-              "rs": -0.006471,
-              "vol_ratio": 0.6998,
+              "ret": -0.013954,
+              "rs": -0.005456,
+              "vol_ratio": 0.7384,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.025655,
-              "rs": -0.011308,
-              "vol_ratio": 0.6998,
+              "ret": -0.046118,
+              "rs": -0.025579,
+              "vol_ratio": 0.7384,
               "signal": "NONE"
             },
             "5D": {
-              "ret": -0.015118,
-              "rs": -0.016367,
-              "vol_ratio": 0.6998,
+              "ret": -0.045696,
+              "rs": -0.030678,
+              "vol_ratio": 0.7384,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.064201,
-              "rs": -0.051428,
-              "vol_ratio": 0.6998,
+              "ret": -0.053533,
+              "rs": -0.032622,
+              "vol_ratio": 0.7384,
               "signal": "NONE"
             }
           }
@@ -846,34 +846,34 @@
           "sign": 1.0,
           "weight": 1.0,
           "th": 1.2,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": 0.3584,
+          "corr_spy": 0.3211,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.006199,
-              "rs": 0.002847,
-              "vol_ratio": 0.7291,
+              "ret": 0.014431,
+              "rs": 0.022929,
+              "vol_ratio": 0.751,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.030712,
-              "rs": -0.016365,
-              "vol_ratio": 0.7291,
+              "ret": -0.006504,
+              "rs": 0.014035,
+              "vol_ratio": 0.751,
               "signal": "NONE"
             },
             "5D": {
-              "ret": -0.022598,
-              "rs": -0.023847,
-              "vol_ratio": 0.7291,
+              "ret": -0.013371,
+              "rs": 0.001647,
+              "vol_ratio": 0.751,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.025377,
-              "rs": -0.012604,
-              "vol_ratio": 0.7291,
+              "ret": -0.025432,
+              "rs": -0.004521,
+              "vol_ratio": 0.751,
               "signal": "NONE"
             }
           }
@@ -887,34 +887,34 @@
           "sign": -1.0,
           "weight": 1.0,
           "th": 1.2,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
-          "corr_spy": -0.9858,
+          "corr_spy": -0.986,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.009298,
-              "rs": 0.018344,
-              "vol_ratio": 0.6093,
+              "ret": -0.009807,
+              "rs": 0.018305,
+              "vol_ratio": 1.017,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.014777,
-              "rs": 0.029124,
-              "vol_ratio": 0.6093,
+              "ret": -0.023186,
+              "rs": 0.043725,
+              "vol_ratio": 1.017,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.009128,
-              "rs": -0.010377,
-              "vol_ratio": 0.6093,
+              "ret": -0.01828,
+              "rs": 0.033298,
+              "vol_ratio": 1.017,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.00328,
-              "rs": 0.016053,
-              "vol_ratio": 0.6093,
+              "ret": -0.012817,
+              "rs": 0.033728,
+              "vol_ratio": 1.017,
               "signal": "NONE"
             }
           }
@@ -928,34 +928,34 @@
           "sign": 1.0,
           "weight": 0.5,
           "th": 1.2,
-          "as_of": "2026-12-30",
+          "as_of": "2026-12-31",
           "lag_bdays": 0,
           "flags": [],
           "corr_spy": 1.0,
           "corr_source": "rolling_20d",
           "horizons": {
             "1D": {
-              "ret": -0.009046,
+              "ret": -0.008498,
               "rs": 0.0,
-              "vol_ratio": 0.9833,
+              "vol_ratio": 1.2692,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.014347,
+              "ret": -0.020539,
               "rs": 0.0,
-              "vol_ratio": 0.9833,
+              "vol_ratio": 1.2692,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.001249,
+              "ret": -0.015018,
               "rs": 0.0,
-              "vol_ratio": 0.9833,
+              "vol_ratio": 1.2692,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.012773,
+              "ret": -0.020911,
               "rs": 0.0,
-              "vol_ratio": 0.9833,
+              "vol_ratio": 1.2692,
               "signal": "NONE"
             }
           }
